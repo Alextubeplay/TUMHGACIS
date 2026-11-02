@@ -1,6 +1,4 @@
 extends Node
-## Autoload: Database
-## Файл: res://scripts/Database.gd
 
 const USER_PATH := "user://game.db"
 const SCHEMA_VERSION := 5
