@@ -40,7 +40,10 @@ func _update_requirements():
 	else:
 		tasks_label.modulate = Color.WHITE
 		
-	timer_label.visible = ShiftSettings.is_shift_timer_active and not ShiftSettings.shift_endless
+	timer_label.visible = ShiftSettings.is_shift_timer_active
 	if timer_label.visible:
-		timer_label.text = "Time Left: " + str(int(ShiftSettings.shift_timer)) + "s"
-		timer_label.modulate = highlight_color if ShiftSettings.shift_timer <= 0 else Color.WHITE
+		if ShiftSettings.shift_endless:
+			timer_label.text = "%s: %s" % [tr("ENDLESS_MODE"), ShiftSettings.elapsed_time_text()]
+		else:
+			timer_label.text = "Time Left: " + str(int(ShiftSettings.shift_timer)) + "s"
+		timer_label.modulate = highlight_color if ShiftSettings.shift_endless or ShiftSettings.shift_timer <= 0 else Color.WHITE

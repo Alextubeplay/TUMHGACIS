@@ -164,6 +164,12 @@ func repel_mob(mob_name: String) -> void:
 		_shift_mobs[id] += 1
 
 
+func elapsed_time_text() -> String:
+	var seconds := int(shift_elapsed)
+	@warning_ignore("integer_division")
+	return "%02d:%02d" % [seconds / 60, seconds % 60]
+
+
 func task_progress_text() -> String:
 	if shift_endless:
 		return str(completed_tasks)
