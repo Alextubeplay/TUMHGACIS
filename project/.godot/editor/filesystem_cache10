@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1793284151
+::res://::1794641221
 default_bus_layout.tres::AudioBusLayout::5394391503275291074::1781963330::0::1::::<><><>0<>0<><>::
 export_presets.cfg::TextFile::-1::1782444029::0::1::::<><><>0<>0<><>::
 icon.svg::CompressedTexture2D::5583402611219763411::1769685229::1769685229::1::::<><><>0<>0<>ee212b39c0daa45866087fd33b7755e4<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
@@ -101,7 +101,7 @@ Monitor_hud.tscn::PackedScene::2858550245297975876::1782036623::0::1::::<><><>0<
 Oxygen_manager.tscn::PackedScene::2350350672469725682::1778447740::0::1::::<><><>0<>0<><>::uid://bvqgimdvuqa42::::res://scripts/Oxygen_manager.gd
 Projector.tscn::PackedScene::426548539563155785::1781629426::0::1::::<><><>0<>0<><>::uid://dlqg17a54dl83::::res://models/map/textures/Lamp.png
 Win_screen.tscn::PackedScene::1890289006865510389::1782334522::0::1::::<><><>0<>0<><>::uid://d051skki6jfvp::::res://scripts/Win_screen.gd<>uid://bjoiofq5r46ii::::res://scenes/Lamp.tscn<>uid://qocy0x5steki::::res://models/map/textures/Rust_bake.001.png<>uid://dhnos86ak3yt3::::res://models/map/textures/Кости_1.png<>uid://do2s3pyrvjcew::::res://models/map/textures/Blood_1.png
-::res://scripts/::1791226159
+::res://scripts/::1793297177
 Audio_manager.gd::GDScript::4099495619551714393::1782426710::0::1::::<>Node<><>0<>0<><>::
 Ball.gd::GDScript::4395189727459899721::1782427573::0::1::::<>Area2D<><>0<>0<><>::
 Bleach.gd::GDScript::1129066734755242954::1791223736::0::1::::<>Node3D<><>0<>0<><>::
@@ -112,7 +112,7 @@ Clicker.gd::GDScript::8861449135098837088::1778444601::0::1::::<>Control<><>0<>0
 Colorful_wires.gd::GDScript::5797292662652003015::1777326937::0::1::::<>Control<><>0<>0<><>::
 Colorless_wires.gd::GDScript::8517487050633082786::1777064176::0::1::::<>Control<><>0<>0<><>::
 Crematory.gd::GDScript::6286732592844958494::1791225371::0::1::::Crematory<>Node3D<><>0<>0<><>::
-Database.gd::GDScript::8670747144890270640::1791226122::0::1::::<>Node<><>0<>0<><>::
+Database.gd::GDScript::8670747144890270640::1793297177::0::1::::<>Node<><>0<>0<><>::
 Death_screen.gd::GDScript::3025831386085767585::1791113086::0::1::::<>Node3D<><>0<>0<><>::
 game_settings.gd::GDScript::112649140621092002::1782313698::0::1::::<>VBoxContainer<><>0<>0<><>::
 Hypno.gd::GDScript::6348717629842208780::1791224359::0::1::::<>Node3D<><>0<>0<><>::
