@@ -75,10 +75,11 @@ func handle_victory():
 	
 	await tween.finished
 	if not task_done:
-		ShiftSettings.completed_tasks += 1
+		ShiftSettings.complete_task("Clicker")
 		task_done = true
 
 func handle_failure():
+	ShiftSettings.task_error("Clicker")
 	is_waiting = true 
 	current_label.add_theme_color_override("font_color", color_fail)
 	await get_tree().create_timer(2.0).timeout

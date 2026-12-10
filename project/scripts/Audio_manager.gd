@@ -1,136 +1,129 @@
 extends Node
 
 @export var screamer_sound: AudioStream
-@export var rage_mode_music: AudioStream
-
-@export_group("Bleach")
-@export var bleach_attack_sound: AudioStream
 @export var bleach_door_break: AudioStream
 @export var bleach_door_open: AudioStream
 @export var bleach_nearby: AudioStream
-
-@export_group("Ripper")
-@export var ripper_attack_sound: AudioStream
 @export var ripper_nearby: AudioStream
 @export var ripper_left: AudioStream
-
-@export_group("Hypno")
-@export var hypno_attack_sound: AudioStream
 @export var hypno_footsteps: AudioStream
 @export var hypno_hypnosis: AudioStream
-
-@export_group("Bloody")
-@export var bloody_attack_sound: AudioStream
 @export var bloody_valve_rip: AudioStream
 @export var bloody_valve_hit: AudioStream
-@export var bloody_valve_tighten: AudioStream
-
-@export_group("Monitor")
 @export var monitor_on_sound: AudioStream
-@export var monitor_off_sound: AudioStream
 
-@onready var audio_player: AudioStreamPlayer = $Attacks
 @onready var ambient_player: AudioStreamPlayer = $Ambient
+@onready var rage_player: AudioStreamPlayer = $Rage
+@onready var footsteps_player: AudioStreamPlayer = $Footsteps
+@onready var hypnosis_player: AudioStreamPlayer = $Hypnosis
 
-func play_screamer() -> void:
-	if audio_player and screamer_sound:
-		audio_player.stream = screamer_sound
-		audio_player.play()
 
-func play_bloody_attack() -> void:
-	if audio_player and bloody_attack_sound:
-		audio_player.stream = bloody_attack_sound
-		audio_player.play()
+func _ready() -> void:
+	footsteps_player.stream = hypno_footsteps
+	hypnosis_player.stream = hypno_hypnosis
 
-func play_hypno_attack() -> void:
-	if audio_player and hypno_attack_sound:
-		audio_player.stream = hypno_attack_sound
-		audio_player.play()
 
-func play_bleach_attack() -> void:
-	if audio_player and bleach_attack_sound:
-		audio_player.stream = bleach_attack_sound
-		audio_player.play()
+func _process(_delta: float) -> void:
+	var rage := ShiftSettings.shift_active and ShiftSettings.is_rage_mode_active
+	_set_playing(ambient_player, ShiftSettings.shift_active and not rage)
+	_set_playing(rage_player, rage)
 
-func play_ripper_attack() -> void:
-	if audio_player and ripper_attack_sound:
-		audio_player.stream = ripper_attack_sound
-		audio_player.play()
 
-func play_bleach_door_break() -> void:
-	if audio_player and bleach_door_break:
-		audio_player.stream = bleach_door_break
-		audio_player.play()
+func _set_playing(player: AudioStreamPlayer, wanted: bool) -> void:
+	if wanted and not player.playing and player.stream != null:
+		player.play()
+	elif not wanted and player.playing:
+		player.stop()
 
-func play_bleach_door_open() -> void:
-	if audio_player and bleach_door_open:
-		audio_player.stream = bleach_door_open
-		audio_player.play()
+
+func _play_effect(stream: AudioStream, pitch: float = 1.0, emitter: Node3D = null,
+		volume: float = 0.0) -> void:
+	if stream == null:
+		return
+	if emitter != null:
+		var spatial := AudioStreamPlayer3D.new()
+		spatial.stream = stream
+		spatial.bus = &"Sounds"
+		spatial.pitch_scale = pitch
+		spatial.volume_db = volume
+		spatial.unit_size = 8.0
+		emitter.add_child(spatial)
+		spatial.finished.connect(spatial.queue_free)
+		spatial.play()
+	else:
+		var player := AudioStreamPlayer.new()
+		player.stream = stream
+		player.bus = &"Sounds"
+		player.pitch_scale = pitch
+		player.volume_db = volume
+		add_child(player)
+		player.add_to_group("shift_sound_effects")
+		player.finished.connect(player.queue_free)
+		player.play()
+
+
+func stop_shift_audio() -> void:
+	for player in [ambient_player, rage_player, footsteps_player, hypnosis_player]:
+		player.stop()
+	for effect in get_children():
+		if effect.is_in_group("shift_sound_effects"):
+			effect.stop()
+			effect.queue_free()
+
+
+func play_attack(reason: String) -> void:
+	match reason:
+		"BLEACH": _play_effect(screamer_sound, 0.9)
+		"RIPPER": _play_effect(screamer_sound, 1.1)
+		"HYPNO": _play_effect(screamer_sound, 0.78)
+		"BLOODY": _play_effect(screamer_sound)
+		"ASPHYXATION": _play_effect(screamer_sound, 0.7, null, -16.0)
+
+
+func play_bleach_door_break(door: Node3D) -> void:
+	_play_effect(bleach_door_break, 1.0, door)
+
+
+func play_door(door: Node3D, opening: bool, pitch: float = 1.0) -> void:
+	_play_effect(bleach_door_open, pitch * (1.0 if opening else 0.9), door)
+
 
 func play_bleach_nearby() -> void:
-	if audio_player and bleach_nearby:
-		audio_player.stream = bleach_nearby
-		audio_player.play()
+	_play_effect(bleach_nearby)
+
 
 func play_ripper_nearby() -> void:
-	if audio_player and ripper_nearby:
-		audio_player.stream = ripper_nearby
-		audio_player.play()
+	_play_effect(ripper_nearby)
+
 
 func play_ripper_left() -> void:
-	if audio_player and ripper_left:
-		audio_player.stream = ripper_left
-		audio_player.play()
+	_play_effect(ripper_left)
 
-func play_hypno_footsteps() -> void:
-	if audio_player and hypno_footsteps:
-		if audio_player.stream != hypno_footsteps or not audio_player.playing:
-			audio_player.stream = hypno_footsteps
-			audio_player.play()
 
-func stop_hypno_footsteps() -> void:
-	if audio_player and audio_player.stream == hypno_footsteps and audio_player.playing:
-		audio_player.stop()
+func set_hypno_sounds(steps: bool, hypnosis: bool) -> void:
+	_set_playing(footsteps_player, steps)
+	_set_playing(hypnosis_player, hypnosis)
 
-func play_hypno_hypnosis() -> void:
-	if audio_player and hypno_hypnosis:
-		if audio_player.stream != hypno_hypnosis or not audio_player.playing:
-			audio_player.stream = hypno_hypnosis
-			audio_player.play()
 
-func stop_hypno_hypnosis() -> void:
-	if audio_player and audio_player.stream == hypno_hypnosis and audio_player.playing:
-		audio_player.stop()
+func play_bloody_valve_rip(valve: Node3D) -> void:
+	_play_effect(bloody_valve_rip, 1.0, valve)
 
-func play_bloody_valve_rip() -> void:
-	if audio_player and bloody_valve_rip:
-		audio_player.stream = bloody_valve_rip
-		audio_player.play()
 
-func play_bloody_valve_hit() -> void:
-	if audio_player and bloody_valve_hit:
-		audio_player.stream = bloody_valve_hit
-		audio_player.play()
+func play_bloody_valve_hit(valve: Node3D) -> void:
+	_play_effect(bloody_valve_hit, 1.0, valve)
 
-func play_bloody_valve_tighten() -> void:
-	if audio_player and bloody_valve_tighten:
-		audio_player.stream = bloody_valve_tighten
-		audio_player.play()
 
-func play_ambient() -> void:
-	if ambient_player and not ambient_player.playing:
-		ambient_player.play()
+func play_bloody_valve_tighten(valve: Node3D) -> void:
+	play_door(valve, false, 1.25)
 
-func stop_ambient() -> void:
-	if ambient_player and ambient_player.playing:
-		ambient_player.stop()
 
 func play_monitor_on() -> void:
-	if audio_player and monitor_on_sound:
-		audio_player.stream = monitor_on_sound
-		audio_player.play()
+	_play_effect(monitor_on_sound)
+
 
 func play_monitor_off() -> void:
-	if audio_player and monitor_off_sound:
-		audio_player.stream = monitor_off_sound
-		audio_player.play()
+	_play_effect(monitor_on_sound, 0.8)
+
+
+func play_task_feedback(success: bool) -> void:
+	_play_effect(bloody_valve_hit if success else ripper_left, 1.55 if success else 0.85, null, -18.0)

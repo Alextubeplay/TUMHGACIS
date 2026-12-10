@@ -81,7 +81,7 @@ func _on_right_button_pressed(button: Button):
 		wire_retracting = false
 		queue_redraw()
 		if connected_wires.size() == max_connected_buttons and not task_done:
-			ShiftSettings.completed_tasks += 1
+			ShiftSettings.complete_task("Colorless_wires")
 			task_done = true
 			print()
 

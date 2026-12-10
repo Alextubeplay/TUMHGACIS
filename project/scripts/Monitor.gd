@@ -20,6 +20,7 @@ func set_active(is_on: bool):
 		if is_on:
 			monitor_hud.show()
 		else:
+			monitor_hud.reset_monitor()
 			monitor_hud.hide()
 
 func get_camera_transform() -> Transform3D:

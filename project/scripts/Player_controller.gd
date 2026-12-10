@@ -24,10 +24,10 @@ func _ready():
 	shift_settings.prepare_shift()
 	if oxygen_manager:
 		oxygen_manager.oxygen_depleted.connect(func(): _die("ASPHYXATION"))
-	
-	var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-	if audio_mgr:
-		audio_mgr.play_ambient()
+
+
+func _exit_tree() -> void:
+	AudioManager.stop_shift_audio()
 
 func _process(delta):
 	if not alive: return
@@ -46,7 +46,7 @@ func _process(delta):
 	if Input.is_action_just_pressed("Interact") and not is_monitoring:
 		_check_interaction()
 		
-	if (shift_settings.completed_tasks >= shift_settings.amount_of_tasks) and (shift_settings.shift_timer <= 0):
+	if not shift_settings.shift_endless and shift_settings.completed_tasks >= shift_settings.amount_of_tasks and shift_settings.shift_timer <= 0:
 		if not (shift_settings.rage_triggered_by_valve and shift_settings.is_rage_mode_active):
 			_win()
 
@@ -130,10 +130,8 @@ func _enter_monitor():
 	is_monitoring = true
 	monitor.set_active(true)
 	
-	var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-	if audio_mgr and audio_mgr.has_method("play_monitor_on"):
-		audio_mgr.play_monitor_on()
-	
+	AudioManager.play_monitor_on()
+
 	var screen_size = get_viewport().get_visible_rect().size
 	get_viewport().warp_mouse(screen_size / 2)
 	
@@ -145,27 +143,9 @@ func _enter_monitor():
 	tween.tween_property(camera_3d, "global_transform", cam_transform, 0.2).set_trans(Tween.TRANS_SINE)
 
 func exit_monitor():
-	var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-	if audio_mgr and audio_mgr.has_method("play_monitor_off"):
-		audio_mgr.play_monitor_off()
-
-	if monitor and "monitor_hud" in monitor and monitor.monitor_hud:
-		var hud = monitor.monitor_hud
-		
-		var tasks_manager = hud.find_child("Tasks_manager", true, false)
-		if tasks_manager and tasks_manager.has_method("clear_tasks"):
-			tasks_manager.clear_tasks()
-			tasks_manager.current_game_path = ""
-			tasks_manager.last_completed_count = ShiftSettings.completed_tasks
-		
-		var cameras_manager = hud.find_child("Cameras_manager", true, false)
-		if cameras_manager:
-			var exit_cam_btn = cameras_manager.find_child("Exit_camera", true, false)
-			if exit_cam_btn and exit_cam_btn.visible:
-				if "map" in cameras_manager and cameras_manager.map: cameras_manager.map.show()
-				if "camera_display" in cameras_manager and cameras_manager.camera_display: cameras_manager.camera_display.hide()
-				exit_cam_btn.hide()
-
+	if not monitor.monitor_hud.visible:
+		return
+	AudioManager.play_monitor_off()
 	monitor.set_active(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
@@ -189,27 +169,14 @@ func _die(reason, killer = null):
 	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	shift_settings.last_death_reason = reason.to_upper()
-	Database.record_death(shift_settings.last_death_reason)
+	shift_settings.finish_shift(shift_settings.last_death_reason)
 	
-	if reason == "ASPHYXATION":
-		if is_monitoring:
-			if monitor and "monitor_hud" in monitor and monitor.monitor_hud:
-				var hud = monitor.monitor_hud
-				var tasks_manager = hud.find_child("Tasks_manager", true, false)
-				if tasks_manager and tasks_manager.has_method("clear_tasks"):
-					tasks_manager.clear_tasks()
-					tasks_manager.current_game_path = ""
-					tasks_manager.last_completed_count = ShiftSettings.completed_tasks
-				var cameras_manager = hud.find_child("Cameras_manager", true, false)
-				if cameras_manager:
-					var exit_cam_btn = cameras_manager.find_child("Exit_camera", true, false)
-					if exit_cam_btn and exit_cam_btn.visible:
-						if "map" in cameras_manager and cameras_manager.map: cameras_manager.map.show()
-						if "camera_display" in cameras_manager and cameras_manager.camera_display: cameras_manager.camera_display.hide()
-						exit_cam_btn.hide()
-			monitor.set_active(false)
-			is_monitoring = false
+	if is_monitoring:
+		monitor.set_active(false)
+		is_monitoring = false
 
+	if reason == "ASPHYXATION":
+		AudioManager.play_attack(reason)
 		var death_tween = create_tween().set_parallel(true)
 		death_tween.tween_property(self, "rotation:z", deg_to_rad(60), 2.0).set_trans(Tween.TRANS_SINE)
 		death_tween.tween_property(self, "position:y", position.y - 0.5, 2.0).set_trans(Tween.TRANS_QUAD)
@@ -218,24 +185,6 @@ func _die(reason, killer = null):
 		await death_tween.finished
 		
 	elif killer != null:
-		if is_monitoring:
-			if monitor and "monitor_hud" in monitor and monitor.monitor_hud:
-				var hud = monitor.monitor_hud
-				var tasks_manager = hud.find_child("Tasks_manager", true, false)
-				if tasks_manager and tasks_manager.has_method("clear_tasks"):
-					tasks_manager.clear_tasks()
-					tasks_manager.current_game_path = ""
-					tasks_manager.last_completed_count = ShiftSettings.completed_tasks
-				var cameras_manager = hud.find_child("Cameras_manager", true, false)
-				if cameras_manager:
-					var exit_cam_btn = cameras_manager.find_child("Exit_camera", true, false)
-					if exit_cam_btn and exit_cam_btn.visible:
-						if "map" in cameras_manager and cameras_manager.map: cameras_manager.map.show()
-						if "camera_display" in cameras_manager and cameras_manager.camera_display: cameras_manager.camera_display.hide()
-						exit_cam_btn.hide()
-			monitor.set_active(false)
-			is_monitoring = false
-		
 		camera_3d.global_position = global_position + CAMERA_OFFSET
 		
 		var look_target = killer.global_position
@@ -250,10 +199,8 @@ func _die(reason, killer = null):
 		rot_tween.tween_property(self, "rotation:y", target_rotation_y, 0.4).set_trans(Tween.TRANS_SINE)
 		await rot_tween.finished
 		
-		var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-		if audio_mgr:
-			audio_mgr.play_screamer()
-		
+		AudioManager.play_attack(reason)
+
 		if killer.has_method("start_kill_sequence_movement"):
 			await killer.start_kill_sequence_movement()
 			if death_blood:
@@ -275,5 +222,6 @@ func _die(reason, killer = null):
 
 func _win():
 	alive = false
+	shift_settings.finish_shift()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/Win_screen.tscn")

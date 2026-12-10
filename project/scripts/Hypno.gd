@@ -39,10 +39,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not player.alive:
-		var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-		if audio_mgr:
-			if audio_mgr.has_method("stop_hypno_footsteps"): audio_mgr.stop_hypno_footsteps()
-			if audio_mgr.has_method("stop_hypno_hypnosis"): audio_mgr.stop_hypno_hypnosis()
+		AudioManager.set_hypno_sounds(false, false)
 		return
 
 	_should_play_steps = false
@@ -65,21 +62,7 @@ func _process(delta: float) -> void:
 
 	_update_visuals(delta)
 
-	var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-	if audio_mgr:
-		if _should_play_steps:
-			if audio_mgr.has_method("play_hypno_footsteps"):
-				audio_mgr.play_hypno_footsteps()
-		else:
-			if audio_mgr.has_method("stop_hypno_footsteps"):
-				audio_mgr.stop_hypno_footsteps()
-
-		if _should_play_hypnosis:
-			if audio_mgr.has_method("play_hypno_hypnosis"):
-				audio_mgr.play_hypno_hypnosis()
-		else:
-			if audio_mgr.has_method("stop_hypno_hypnosis"):
-				audio_mgr.stop_hypno_hypnosis()
+	AudioManager.set_hypno_sounds(_should_play_steps, _should_play_hypnosis)
 
 func _logic_cycle(delta: float):
 	var is_rage = shift_settings.is_rage_mode_active if shift_settings else false
@@ -110,6 +93,8 @@ func _logic_cycle(delta: float):
 				_attack_logic(delta)
 
 			if timer <= 0:
+				if player.alive and is_at_target:
+					shift_settings.repel_mob("Hypno")
 				hypno_position = "far"
 				timer = step_timer_base / 1.5 if is_rage else step_timer_base
 				is_cooldown = true
@@ -140,12 +125,9 @@ func _attack_logic(delta: float):
 		var forward = -player.global_transform.basis.z
 		is_looking = forward.dot(dir_to_hypno) > 0.5
 
-	if is_looking:
-		_should_play_hypnosis = true
+	_should_play_hypnosis = is_looking or player.is_monitoring
 
-	var is_monitoring = player.is_monitoring if "is_monitoring" in player else false
-
-	if is_looking or is_monitoring:
+	if _should_play_hypnosis:
 		kill_timer = clamp(kill_timer + (HYPNO_SPEED * delta), 0.0, 1.0)
 		if kill_timer >= 1.0:
 			player._die("HYPNO", self)

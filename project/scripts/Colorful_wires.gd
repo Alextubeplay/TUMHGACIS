@@ -103,7 +103,7 @@ func _on_right_button_pressed(button: Button):
 		queue_redraw()
 	
 	if connected_wires.size() == max_connected_buttons and not task_done:
-		ShiftSettings.completed_tasks += 1
+		ShiftSettings.complete_task("Colorful_wires")
 		task_done = true
 
 func _on_wire_end_1_button_pressed() -> void:

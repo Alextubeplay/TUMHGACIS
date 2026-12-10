@@ -45,20 +45,18 @@ func _process(delta):
 
 			if is_rage:
 				should_open = true
-			elif activations > 0 and randf() < chance:
+			elif (shift_settings.shift_endless or activations > 0) and randf() < chance:
 				should_open = true
 
 			if shift_settings.is_valve_active and should_open:
 				is_opened = true
-				var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
-				if audio_mgr and audio_mgr.has_method("play_bloody_valve_rip"):
-					audio_mgr.play_bloody_valve_rip()
+				AudioManager.play_bloody_valve_rip(self)
 
 				match shift_settings.difficulty:
 					1: pushes = randi_range(1, 2)
 					2: pushes = randi_range(2, 4)
 					3: pushes = randi_range(2, 6)
-				if not is_rage:
+				if not is_rage and not shift_settings.shift_endless:
 					activations -= 1
 				timer = step_timer_base
 				trigger_blood_spawning()
@@ -71,14 +69,13 @@ func _process(delta):
 
 func interact():
 	if is_opened and $AnimationPlayer.current_animation == "":
-		var audio_mgr = get_node_or_null("/root/AudioManager") if has_node("/root/AudioManager") else get_node_or_null("/root/Audio_manager")
 
 		if pushes < 1:
 			$AnimationPlayer.play("Rotate")
 			is_opened = false
+			shift_settings.repel_mob("Bloody")
 
-			if audio_mgr and audio_mgr.has_method("play_bloody_valve_tighten"):
-				audio_mgr.play_bloody_valve_tighten()
+			AudioManager.play_bloody_valve_tighten(self)
 
 			if blood_particles:
 				blood_particles.emitting = false
@@ -104,8 +101,7 @@ func interact():
 		else:
 			pushes -= 1
 			$AnimationPlayer.play("Push")
-			if audio_mgr and audio_mgr.has_method("play_bloody_valve_hit"):
-				audio_mgr.play_bloody_valve_hit()
+			AudioManager.play_bloody_valve_hit(self)
 
 func trigger_blood_spawning() -> void:
 	await get_tree().create_timer(1.0).timeout

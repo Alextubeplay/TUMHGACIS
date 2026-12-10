@@ -60,6 +60,7 @@ func _process(delta: float) -> void:
 
 func _check_door_consequence():
 	if bleach_position == "near" or bleach_position == "nearest":
+		shift_settings.repel_mob("Bleach")
 		bleach_position = "far"
 		var is_rage = shift_settings.is_rage_mode_active if shift_settings else false
 		timer = 10.0 / 1.5 if is_rage else 10.0
@@ -92,11 +93,7 @@ func _logic():
 		"middle":
 			if timer <= 0 and (is_rage or (randf() < chance * 0.5)):
 				bleach_position = "near"
-				var audio_mgr = get_node_or_null("/root/AudioManager")
-				if not audio_mgr:
-					audio_mgr = get_node_or_null("/root/Audio_manager")
-				if audio_mgr:
-					audio_mgr.play_bleach_nearby()
+				AudioManager.play_bleach_nearby()
 				timer = step_timer
 		"near":
 			if timer <= 0 and (is_rage or (randf() < chance * 0.25)):

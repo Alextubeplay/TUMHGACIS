@@ -15,9 +15,21 @@ extends VBoxContainer
 @onready var game_reset_button = get_node_or_null("PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Rest/Button")
 @onready var back_button = get_node_or_null("Back")
 
+@onready var tabs: TabContainer = $PanelContainer/VBoxContainer/TabContainer
+@onready var statistics_tab: MarginContainer = tabs.get_node("Statistics")
+@onready var statistics: VBoxContainer = statistics_tab.get_node("ScrollContainer/VBoxContainer")
+
+var _statistics_labels: Dictionary = {}
+
 func _ready() -> void:
 	setup_signals()
+	for child in statistics.get_children():
+		if child is Label and not child.text.ends_with("_TAB"):
+			_statistics_labels[child.name] = child.text
+	tabs.tab_changed.connect(_refresh_visible_statistics)
+	visibility_changed.connect(_on_visibility_changed)
 	update_ui()
+	_refresh_visible_statistics()
 
 func setup_signals() -> void:
 	if screen_mode_button:
@@ -53,31 +65,21 @@ func update_ui() -> void:
 	if not ShiftSettings:
 		return
 		
-	var tab_container = get_node_or_null("PanelContainer/VBoxContainer/TabContainer")
-	if tab_container:
-		tab_container.set_tab_title(0, tr("TAB_GRAPHICS"))
-		tab_container.set_tab_title(1, tr("TAB_SOUND"))
-		tab_container.set_tab_title(2, tr("TAB_GAME"))
-		
-	if screen_mode_button and "window_mode" in ShiftSettings:
-		screen_mode_button.set_block_signals(true)
-		var current_index = screen_mode_button.selected
-		screen_mode_button.clear()
-		screen_mode_button.add_item(tr("SCREEN_WINDOWED"))
-		screen_mode_button.add_item(tr("SCREEN_FULLSCREEN"))
-		if current_index != -1:
-			screen_mode_button.selected = current_index
-		else:
-			if ShiftSettings.window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
-				screen_mode_button.selected = 0
-			else:
-				screen_mode_button.selected = 1
-		screen_mode_button.set_block_signals(false)
-		
-	if resolution_button and "resolution_index" in ShiftSettings:
-		resolution_button.set_block_signals(true)
-		resolution_button.selected = ShiftSettings.resolution_index
-		resolution_button.set_block_signals(false)
+	var titles := ["TAB_GRAPHICS", "TAB_SOUND", "TAB_GAME", "TAB_STATISTICS"]
+	for index in titles.size():
+		tabs.set_tab_title(index, tr(titles[index]))
+
+	screen_mode_button.clear()
+	for mode in ShiftSettings.window_modes:
+		var label := "SCREEN_WINDOWED" if mode == DisplayServer.WINDOW_MODE_WINDOWED else "SCREEN_FULLSCREEN"
+		screen_mode_button.add_item(tr(label))
+	screen_mode_button.select(ShiftSettings.window_modes.find(ShiftSettings.window_mode))
+
+	resolution_button.clear()
+	for resolution in ShiftSettings.resolutions:
+		resolution_button.add_item("%d × %d" % [resolution.x, resolution.y])
+	resolution_button.select(ShiftSettings.resolution_index)
+
 	if vsync_button and "vsync_enabled" in ShiftSettings:
 		vsync_button.set_block_signals(true)
 		vsync_button.button_pressed = ShiftSettings.vsync_enabled
@@ -106,17 +108,15 @@ func update_ui() -> void:
 		endless_button.set_block_signals(true)
 		endless_button.button_pressed = ShiftSettings.endless_mode
 		endless_button.set_block_signals(false)
-	if language_button and "language_index" in ShiftSettings:
-		language_button.set_block_signals(true)
-		language_button.selected = ShiftSettings.language_index
-		language_button.set_block_signals(false)
+	language_button.clear()
+	for language in ShiftSettings.languages:
+		language_button.add_item(language.name)
+	language_button.select(ShiftSettings.language_index)
+
 
 func _on_screen_mode_selected(index: int) -> void:
-	if "window_mode" in ShiftSettings:
-		if index == 0:
-			ShiftSettings.window_mode = DisplayServer.WINDOW_MODE_WINDOWED
-		else:
-			ShiftSettings.window_mode = DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	ShiftSettings.window_mode = ShiftSettings.window_modes[index]
+
 
 func _on_resolution_selected(index: int) -> void:
 	if "resolution_index" in ShiftSettings:
@@ -163,13 +163,56 @@ func _on_endless_toggled(toggled_on: bool) -> void:
 		ShiftSettings.endless_mode = toggled_on
 
 func _on_language_selected(index: int) -> void:
-	if "language_index" in ShiftSettings:
-		ShiftSettings.language_index = index
-		if index == 0:
-			TranslationServer.set_locale("en")
-		elif index == 1:
-			TranslationServer.set_locale("ru")
+	ShiftSettings.language_index = index
+	update_ui()
+	_refresh_visible_statistics()
+
+
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
 		update_ui()
+		_refresh_visible_statistics()
+
+
+func _refresh_visible_statistics(_tab: int = -1) -> void:
+	if not is_visible_in_tree() or tabs.get_current_tab_control() != statistics_tab:
+		return
+
+	var totals := Database.get_statistics()
+	var time := int(totals.get("total_time_in_game", 0))
+	@warning_ignore("integer_division")
+	var values := {
+		"games_played": totals.get("games_played", 0),
+		"wins": totals.get("wins", 0),
+		"loses": totals.get("losses", 0),
+		"total_time": "%02d:%02d:%02d" % [time / 3600, time / 60 % 60, time % 60],
+		"total_completed": totals.get("total_tasks_completed", 0),
+		"asphyxation_loses": totals.get("asphyxiation_losses", 0),
+		"favourite_task": "—",
+		"most_hated_monster": "—",
+	}
+	var tasks := Database.get_statistics_tasks()
+	for entry in tasks:
+		var key: String = entry.name.to_lower()
+		values[key + "_completed"] = entry.completed
+		values[key + "_mistakes"] = entry.errors
+	if not tasks.is_empty() and tasks[0].completed > 0:
+		values.favourite_task = tasks[0].name.replace("_", " ")
+
+	var mobs := Database.get_statistics_mobs()
+	for entry in mobs:
+		var key: String = entry.name.to_lower()
+		values[key + "_loses"] = entry.losses
+		values[key + "_fight_off"] = entry.fight_off
+		if entry.name == "Bleach":
+			values.door_loses = entry.door_losses
+	if not mobs.is_empty() and mobs[0].losses + mobs[0].door_losses > 0:
+		values.most_hated_monster = mobs[0].name
+
+	for key in _statistics_labels:
+		var label: Label = statistics.get_node(NodePath(key))
+		label.text = "%s %s" % [tr(_statistics_labels[key]).strip_edges(), values.get(String(key), 0)]
+
 
 func _on_back_pressed() -> void:
 	var main_menu = get_tree().current_scene

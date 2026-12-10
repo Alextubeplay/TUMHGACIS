@@ -55,5 +55,6 @@ func _on_settings_back_pressed() -> void:
 	pause_menu_container.show()
 
 func _on_exit_pressed() -> void:
+	ShiftSettings.abandon_shift()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/Main_menu.tscn")

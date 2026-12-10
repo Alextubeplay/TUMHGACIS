@@ -50,6 +50,8 @@ func _process(delta: float) -> void:
 
 			retreat_timer -= delta
 			if retreat_timer <= 0.0:
+				shift_settings.repel_mob("Ripper")
+				AudioManager.play_ripper_left()
 				ripper_position = "far"
 				var is_rage = shift_settings.is_rage_mode_active if shift_settings else false
 				timer = 10.0 / 1.5 if is_rage else 10.0
@@ -82,6 +84,7 @@ func _moving():
 		"near":
 			if timer <= 0 and (is_rage or (randf() < chance * 2.5)):
 				ripper_position = "nearest"
+				AudioManager.play_ripper_nearby()
 				timer = step_timer_base
 		"nearest":
 			if timer <= kill_timer_base and player.alive:

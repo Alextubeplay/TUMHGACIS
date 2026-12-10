@@ -48,6 +48,7 @@ func _process(_delta: float) -> void:
 			respawn()
 
 func respawn():
+	ShiftSettings.task_error("Maze")
 	is_grabbed = false
 	global_position = start_pos
 
@@ -58,4 +59,4 @@ func _on_area_entered(area: Area2D) -> void:
 func handle_victory():
 	is_grabbed = false
 	task_done = true
-	ShiftSettings.completed_tasks += 1
+	ShiftSettings.complete_task("Maze")

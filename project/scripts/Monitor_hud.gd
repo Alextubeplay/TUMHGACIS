@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+@onready var tasks_manager = $MarginContainer/TabContainer/TASKS/Window/HBoxContainer/Hud
+@onready var cameras_manager = $MarginContainer/TabContainer/CAMERAS
 @onready var hover_exit_zone = find_child("HoverExitZone", true, false)
 var player: Node3D = null
 
@@ -19,3 +21,9 @@ func _on_hover_exit_zone_mouse_entered():
 	# Если монитор открыт и игрок в нем находится — инициируем выход
 	if visible and player and player.get("is_monitoring") == true:
 		player.exit_monitor()
+
+
+func reset_monitor() -> void:
+	tasks_manager._on_exit_pressed()
+	if cameras_manager.exit_button and cameras_manager.exit_button.visible:
+		cameras_manager._on_exit_pressed()

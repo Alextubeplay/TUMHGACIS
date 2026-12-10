@@ -34,16 +34,19 @@ func _update_dangers():
 func _update_requirements():
 	var highlight_color = Color("185ad3")
 	
-	tasks_label.text = "Tasks: " + str(ShiftSettings.completed_tasks) + "/" + str(ShiftSettings.amount_of_tasks)
-	if ShiftSettings.completed_tasks >= ShiftSettings.amount_of_tasks:
+	tasks_label.text = "Tasks: " + ShiftSettings.task_progress_text()
+	if not ShiftSettings.shift_endless and ShiftSettings.completed_tasks >= ShiftSettings.amount_of_tasks:
 		tasks_label.modulate = highlight_color
 	else:
 		tasks_label.modulate = Color.WHITE
 		
 	if ShiftSettings.is_shift_timer_active:
 		timer_label.visible = true
-		timer_label.text = "Time Left: " + str(int(ShiftSettings.shift_timer)) + "s"
-		if ShiftSettings.shift_timer <= 0:
+		if ShiftSettings.shift_endless:
+			timer_label.text = "%s: %s" % [tr("ENDLESS_MODE"), ShiftSettings.elapsed_text()]
+		else:
+			timer_label.text = "Time Left: " + str(int(ShiftSettings.shift_timer)) + "s"
+		if not ShiftSettings.shift_endless and ShiftSettings.shift_timer <= 0:
 			timer_label.modulate = highlight_color
 		else:
 			timer_label.modulate = Color.WHITE
