@@ -1,16 +1,33 @@
 extends Node
 
 @export var screamer_sound: AudioStream
+@export var monitor_on_sound: AudioStream
+
+@export_group("Bleach")
+@export var bleach_screamer: AudioStream
 @export var bleach_door_break: AudioStream
 @export var bleach_door_open: AudioStream
 @export var bleach_nearby: AudioStream
+@export var bleach_left: AudioStream
+
+@export_group("Ripper")
+@export var ripper_screamer: AudioStream
 @export var ripper_nearby: AudioStream
 @export var ripper_left: AudioStream
+
+@export_group("Hypno")
+@export var hypno_screamer: AudioStream
 @export var hypno_footsteps: AudioStream
 @export var hypno_hypnosis: AudioStream
+
+@export_group("Bloody")
+@export var bloody_screamer: AudioStream
 @export var bloody_valve_rip: AudioStream
 @export var bloody_valve_hit: AudioStream
-@export var monitor_on_sound: AudioStream
+
+@export_group("Minigames")
+@export var task_success_sound: AudioStream
+@export var task_failure_sound: AudioStream
 
 @onready var ambient_player: AudioStreamPlayer = $Ambient
 @onready var rage_player: AudioStreamPlayer = $Rage
@@ -73,11 +90,18 @@ func stop_shift_audio() -> void:
 
 func play_attack(reason: String) -> void:
 	match reason:
-		"BLEACH": _play_effect(screamer_sound, 0.9)
-		"RIPPER": _play_effect(screamer_sound, 1.1)
-		"HYPNO": _play_effect(screamer_sound, 0.78)
-		"BLOODY": _play_effect(screamer_sound)
+		"BLEACH": _play_mob_screamer(bleach_screamer, 0.9)
+		"RIPPER": _play_mob_screamer(ripper_screamer, 1.1)
+		"HYPNO": _play_mob_screamer(hypno_screamer, 0.78)
+		"BLOODY": _play_mob_screamer(bloody_screamer, 1.0)
 		"ASPHYXATION": _play_effect(screamer_sound, 0.7, null, -16.0)
+
+
+func _play_mob_screamer(stream: AudioStream, fallback_pitch: float) -> void:
+	if stream != null:
+		_play_effect(stream)
+	else:
+		_play_effect(screamer_sound, fallback_pitch)
 
 
 func play_bleach_door_break(door: Node3D) -> void:
@@ -90,6 +114,10 @@ func play_door(door: Node3D, opening: bool, pitch: float = 1.0) -> void:
 
 func play_bleach_nearby() -> void:
 	_play_effect(bleach_nearby)
+
+
+func play_bleach_left() -> void:
+	_play_effect(bleach_left)
 
 
 func play_ripper_nearby() -> void:
@@ -126,4 +154,4 @@ func play_monitor_off() -> void:
 
 
 func play_task_feedback(success: bool) -> void:
-	_play_effect(bloody_valve_hit if success else ripper_left, 1.55 if success else 0.85, null, -18.0)
+	_play_effect(task_success_sound if success else task_failure_sound, 1.55 if success else 0.85, null, -18.0)

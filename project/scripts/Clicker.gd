@@ -74,7 +74,7 @@ func handle_victory():
 		task_done = true
 
 func handle_failure():
-	ShiftSettings.task_error("Clicker")
+	ShiftSettings.fail_task_attempt("Clicker")
 	is_waiting = true 
 	current_label.add_theme_color_override("font_color", color_fail)
 	var reset_delay := create_tween()

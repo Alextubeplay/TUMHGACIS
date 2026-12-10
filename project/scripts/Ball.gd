@@ -53,7 +53,7 @@ func _process(_delta: float) -> void:
 			respawn()
 
 func respawn():
-	ShiftSettings.task_error("Maze")
+	ShiftSettings.fail_task_attempt("Maze")
 	is_grabbed = false
 	global_position = start_pos
 

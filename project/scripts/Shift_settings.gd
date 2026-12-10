@@ -155,6 +155,11 @@ func task_error(task_name: String) -> void:
 	var id = _task_ids.get(task_name)
 	if shift_active and _shift_tasks.has(id):
 		_shift_tasks[id].errors += 1
+
+
+func fail_task_attempt(task_name: String) -> void:
+	if shift_active:
+		task_error(task_name)
 		AudioManager.play_task_feedback(false)
 
 
