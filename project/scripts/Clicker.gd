@@ -18,6 +18,7 @@ var color_fail = Color(0, 0, 0)
 @onready var goal_label = $VBoxContainer/goal_clicks
 @onready var current_label = $VBoxContainer/current_clicks
 @onready var main_button = $CenterContainer/Button
+@onready var decision_timer: Timer = $DecisionTimer
 
 func _ready() -> void:
 	randomize()
@@ -51,14 +52,8 @@ func _on_button_pressed() -> void:
 	current_label.text = str(current_clicks)
 	current_label.add_theme_color_override("font_color", color_default)
 	
-	start_decision_countdown()
+	decision_timer.start()
 
-func start_decision_countdown():
-	var this_click_id = current_clicks
-	await get_tree().create_timer(1.0).timeout
-	
-	if current_clicks == this_click_id and not is_waiting:
-		check_result()
 
 func check_result():
 	if current_clicks == goal_clicks:
@@ -82,5 +77,7 @@ func handle_failure():
 	ShiftSettings.task_error("Clicker")
 	is_waiting = true 
 	current_label.add_theme_color_override("font_color", color_fail)
-	await get_tree().create_timer(2.0).timeout
+	var reset_delay := create_tween()
+	reset_delay.tween_interval(2.0)
+	await reset_delay.finished
 	reset_level()

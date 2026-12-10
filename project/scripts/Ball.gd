@@ -32,6 +32,11 @@ func setup_game_positions():
 	if finish:
 		finish.global_position = maze.global_position + (finish_cell * maze.cell_size) + Vector2(maze.cell_size/2, maze.cell_size/2)
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DISABLED:
+		is_grabbed = false
+
+
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:

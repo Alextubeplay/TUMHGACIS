@@ -69,6 +69,7 @@ func _on_right_button_pressed(button: Button):
 		var end_pos = button.global_position + button.size / 2 - global_position
 		for wire in connected_wires:
 			if wire.end == end_pos:
+				ShiftSettings.task_error("Colorless_wires")
 				button_pressed = false
 				wire_retracting = true
 				queue_redraw()

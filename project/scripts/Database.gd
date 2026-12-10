@@ -196,10 +196,13 @@ func get_statistics() -> Dictionary:
 
 func get_statistics_tasks() -> Array:
 	return _rows("""
-		SELECT t.name, COALESCE(SUM(st.completed), 0) AS completed,
-			COALESCE(SUM(st.errors), 0) AS errors
-		FROM tasks t LEFT JOIN shift_tasks st ON t.id = st.task_id
-		GROUP BY t.id ORDER BY completed DESC, t.id
+		WITH totals AS (
+			SELECT t.id, t.name, COALESCE(SUM(st.completed), 0) AS completed,
+				COALESCE(SUM(st.errors), 0) AS errors
+			FROM tasks t LEFT JOIN shift_tasks st ON t.id = st.task_id GROUP BY t.id
+		)
+		SELECT name, completed, errors FROM totals
+		ORDER BY CAST(completed AS REAL) / MAX(errors, 1) DESC, completed DESC, id
 	""")
 
 
@@ -210,12 +213,15 @@ func get_statistics_mobs() -> Array:
 		), defeats AS (
 			SELECT dr.mob_id, SUM(dr.code <> 'DOOR') AS losses, SUM(dr.code = 'DOOR') AS door_losses
 			FROM shifts sh JOIN death_reasons dr ON dr.id = sh.death_reason_id GROUP BY dr.mob_id
+		), totals AS (
+			SELECT m.id, m.name, COALESCE(df.losses, 0) AS losses,
+				COALESCE(df.door_losses, 0) AS door_losses, COALESCE(d.total, 0) AS fight_off
+			FROM mobs m LEFT JOIN defenses d ON m.id = d.mob_id
+			LEFT JOIN defeats df ON m.id = df.mob_id
 		)
-		SELECT m.name, COALESCE(df.losses, 0) AS losses, COALESCE(df.door_losses, 0) AS door_losses,
-			COALESCE(d.total, 0) AS fight_off
-		FROM mobs m LEFT JOIN defenses d ON m.id = d.mob_id
-		LEFT JOIN defeats df ON m.id = df.mob_id
-		ORDER BY COALESCE(df.losses + df.door_losses, 0) DESC, m.id
+		SELECT name, losses, door_losses, fight_off FROM totals
+		ORDER BY CAST(losses + door_losses AS REAL) / MAX(fight_off, 1) DESC,
+			losses + door_losses DESC, id
 	""")
 
 

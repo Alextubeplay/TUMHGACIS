@@ -1,16 +1,17 @@
 extends CanvasLayer
 
+@onready var tabs: TabContainer = $MarginContainer/TabContainer
+@onready var tasks_tab: Control = $MarginContainer/TabContainer/TASKS
 @onready var tasks_manager = $MarginContainer/TabContainer/TASKS/Window/HBoxContainer/Hud
 @onready var cameras_manager = $MarginContainer/TabContainer/CAMERAS
 @onready var hover_exit_zone = find_child("HoverExitZone", true, false)
 var player: Node3D = null
 
 func _ready():
-	# Ищем игрока через группу "player" (добавь игрока в эту группу в редакторе)
 	player = get_tree().get_first_node_in_group("player")
-	
-	# Если группы нет, можно раскомментировать строку ниже и указать прямой путь:
-	# player = get_node_or_null("/root/Main/Player")
+	tabs.tab_changed.connect(_update_task_processing)
+	visibility_changed.connect(_on_monitor_visibility_changed)
+	_update_task_processing()
 
 	if hover_exit_zone:
 		hover_exit_zone.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -23,7 +24,11 @@ func _on_hover_exit_zone_mouse_entered():
 		player.exit_monitor()
 
 
-func reset_monitor() -> void:
-	tasks_manager._on_exit_pressed()
-	if cameras_manager.exit_button and cameras_manager.exit_button.visible:
+func _on_monitor_visibility_changed() -> void:
+	_update_task_processing()
+	if not visible and cameras_manager.exit_button and cameras_manager.exit_button.visible:
 		cameras_manager._on_exit_pressed()
+
+
+func _update_task_processing(_tab_index: int = -1) -> void:
+	tasks_manager.set_task_processing(visible and tabs.get_current_tab_control() == tasks_tab)

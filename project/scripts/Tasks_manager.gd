@@ -41,16 +41,15 @@ func update_hud_display():
 	else:
 		tasks_counter_label.modulate = Color.WHITE
 
-	time_left_label.visible = ShiftSettings.is_shift_timer_active
-	if ShiftSettings.shift_endless:
-		time_left_label.text = "%s\n%s" % [tr("ENDLESS_MODE"), ShiftSettings.elapsed_text()]
-	else:
+	time_left_label.visible = ShiftSettings.is_shift_timer_active and not ShiftSettings.shift_endless
+	if time_left_label.visible:
 		time_left_label.text = "Time Left:\n" + str(int(ShiftSettings.shift_timer))
-	
-	if not ShiftSettings.shift_endless and ShiftSettings.shift_timer <= 0:
-		time_left_label.modulate = highlight_color
-	else:
-		time_left_label.modulate = Color.WHITE
+		time_left_label.modulate = highlight_color if ShiftSettings.shift_timer <= 0 else Color.WHITE
+
+
+func set_task_processing(enabled: bool) -> void:
+	tasks_container.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+
 
 func clear_tasks():
 	if is_instance_valid(current_game_instance):
@@ -91,8 +90,3 @@ func _on_start_pressed():
 func _on_reload_pressed():
 	if current_game_path != "" and ShiftSettings.completed_tasks == last_completed_count and ShiftSettings.can_start_task():
 		load_minigame(current_game_path)
-
-func _on_exit_pressed():
-	clear_tasks()
-	current_game_path = ""
-	last_completed_count = ShiftSettings.completed_tasks

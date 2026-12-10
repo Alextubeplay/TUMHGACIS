@@ -97,6 +97,7 @@ func _on_right_button_pressed(button: Button):
 			button_pressed = false
 			wire_retracting = false
 		else:
+			ShiftSettings.task_error("Colorful_wires")
 			button_pressed = false
 			wire_retracting = true
 		

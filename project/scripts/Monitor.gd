@@ -17,11 +17,7 @@ func set_active(is_on: bool):
 		tween.tween_property(monitor_light, "light_energy", target_energy, 0.25)
 	
 	if monitor_hud:
-		if is_on:
-			monitor_hud.show()
-		else:
-			monitor_hud.reset_monitor()
-			monitor_hud.hide()
+		monitor_hud.visible = is_on
 
 func get_camera_transform() -> Transform3D:
 	return camera_pivot.global_transform

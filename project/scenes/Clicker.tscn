@@ -77,7 +77,11 @@ layout_mode = 2
 focus_mode = 0
 theme = ExtResource("2_iptqk")
 
+[node name="DecisionTimer" type="Timer" parent="."]
+one_shot = true
+
 [connection signal="gui_input" from="." to="." method="_on_gui_input"]
 [connection signal="button_down" from="CenterContainer/Button" to="." method="_on_button_button_down"]
 [connection signal="button_up" from="CenterContainer/Button" to="." method="_on_button_button_up"]
 [connection signal="pressed" from="CenterContainer/Button" to="." method="_on_button_pressed"]
+[connection signal="timeout" from="DecisionTimer" to="." method="check_result"]
