@@ -50,7 +50,7 @@ func _process(delta):
 
 			if shift_settings.is_valve_active and should_open:
 				is_opened = true
-				AudioManager.play_bloody_valve_rip(self)
+				AudioManager.play_bloody_valve_rip()
 
 				match shift_settings.difficulty:
 					1: pushes = randi_range(1, 2)
@@ -75,7 +75,7 @@ func interact():
 			is_opened = false
 			shift_settings.repel_mob("Bloody")
 
-			AudioManager.play_bloody_valve_tighten(self)
+			AudioManager.play_door()
 
 			if blood_particles:
 				blood_particles.emitting = false
@@ -101,7 +101,7 @@ func interact():
 		else:
 			pushes -= 1
 			$AnimationPlayer.play("Push")
-			AudioManager.play_bloody_valve_hit(self)
+			AudioManager.play_bloody_valve_hit()
 
 func trigger_blood_spawning() -> void:
 	await get_tree().create_timer(1.0).timeout

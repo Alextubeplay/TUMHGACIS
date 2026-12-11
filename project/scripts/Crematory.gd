@@ -25,7 +25,7 @@ func toggle_crematory():
 	if is_kicked:
 		return
 
-	AudioManager.play_door(self, not is_opened)
+	AudioManager.play_door()
 
 	is_opened = !is_opened
 	var target_rotation = OPEN_ANGLE if is_opened else CLOSED_ANGLE
@@ -38,7 +38,7 @@ func toggle_crematory():
 			toggle_crematory()
 
 func kick_at_player(player_pos: Vector3):
-	AudioManager.play_bleach_door_break(self)
+	AudioManager.play_bleach_door_break()
 
 	is_opened = true
 	is_kicked = true

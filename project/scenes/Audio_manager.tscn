@@ -70,5 +70,4 @@ bus = &"Music"
 bus = &"Sounds"
 
 [node name="Hypnosis" type="AudioStreamPlayer" parent="." unique_id=505813342]
-volume_db = -6.0
 bus = &"Sounds"

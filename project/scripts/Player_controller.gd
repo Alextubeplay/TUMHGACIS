@@ -130,7 +130,7 @@ func _enter_monitor():
 	is_monitoring = true
 	monitor.set_active(true)
 	
-	AudioManager.play_monitor_on()
+	AudioManager.play_monitor_toggle()
 
 	var screen_size = get_viewport().get_visible_rect().size
 	get_viewport().warp_mouse(screen_size / 2)
@@ -145,7 +145,7 @@ func _enter_monitor():
 func exit_monitor():
 	if not monitor.monitor_hud.visible:
 		return
-	AudioManager.play_monitor_off()
+	AudioManager.play_monitor_toggle()
 	monitor.set_active(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
