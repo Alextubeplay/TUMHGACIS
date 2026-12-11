@@ -26,6 +26,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 script = ExtResource("1")
+releases = Dictionary[String, String]({
+"0.0.0": "• Кратко опиши главное изменение версии.\n• Добавь остальные изменения отдельными строками."
+})
 card_style = SubResource("StyleBoxFlat_card")
 
 [node name="Title" type="Label" parent="."]

@@ -12,6 +12,7 @@ var is_processing_closure = false
 var is_cooldown = false
 var step_timer_base = 30.0
 var kill_timer_base = 20.0
+var _warn_at_nearest := true
 
 @onready var shift_settings = get_node("/root/ShiftSettings")
 @onready var crematory = $"../Crematory"
@@ -63,6 +64,7 @@ func _check_door_consequence():
 		shift_settings.repel_mob("Bleach")
 		AudioManager.play_bleach_left()
 		bleach_position = "far"
+		_warn_at_nearest = not _warn_at_nearest
 		var is_rage = shift_settings.is_rage_mode_active if shift_settings else false
 		timer = 10.0 / 1.5 if is_rage else 10.0
 		is_cooldown = true
@@ -94,11 +96,14 @@ func _logic():
 		"middle":
 			if timer <= 0 and (is_rage or (randf() < chance * 0.5)):
 				bleach_position = "near"
-				AudioManager.play_bleach_nearby()
+				if not _warn_at_nearest:
+					AudioManager.play_bleach_nearby()
 				timer = step_timer
 		"near":
 			if timer <= 0 and (is_rage or (randf() < chance * 0.25)):
 				bleach_position = "nearest"
+				if _warn_at_nearest:
+					AudioManager.play_bleach_nearby()
 				timer = kill_timer_base
 		"nearest":
 			if bleach_indicator: bleach_indicator.show()

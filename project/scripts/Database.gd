@@ -6,6 +6,22 @@ const SETTINGS_COLUMNS := (
 	"version_id, language_id, window_mode_id, resolution_id, difficulty_id, vsync, "
 	+ "master_volume, music_volume, sounds_volume, mouse_sensitivity, hear_loss_mode, endless_mode"
 )
+const RESOLUTION_CATALOG := """
+	INSERT INTO resolutions (width, height) VALUES
+		(640, 480), (800, 600), (960, 540), (1024, 576), (1024, 600), (1024, 768),
+		(1152, 648), (1152, 864), (1280, 720), (1280, 800), (1280, 960), (1280, 1024),
+		(1334, 750), (1360, 768), (1366, 768), (1440, 900), (1536, 864), (1600, 900),
+		(1600, 1200), (1640, 720), (1680, 1050), (1920, 1080), (1920, 1200), (1920, 1440),
+		(2000, 1200), (2048, 1536), (2160, 1080), (2160, 1440), (2220, 1080), (2240, 1400),
+		(2280, 1080), (2304, 1440), (2340, 1080), (2360, 1640), (2388, 1668), (2400, 1080),
+		(2420, 1668), (2436, 1125), (2520, 1080), (2532, 1170), (2556, 1179), (2560, 1080),
+		(2560, 1440), (2560, 1600), (2560, 2048), (2640, 1080), (2688, 1242), (2712, 1220),
+		(2732, 2048), (2752, 2064), (2778, 1284), (2796, 1290), (2800, 1752), (2868, 1320),
+		(2880, 1800), (2960, 1440), (2960, 1848), (3072, 1920), (3088, 1440), (3120, 1440),
+		(3200, 1440), (3200, 1800), (3440, 1440), (3840, 1600), (3840, 2160), (4096, 2160),
+		(5120, 1440), (5120, 2160), (5120, 2880), (6016, 3384), (7680, 2160), (7680, 4320)
+	ON CONFLICT (width, height) DO NOTHING
+"""
 
 var db: SQLite
 
@@ -20,9 +36,8 @@ func _ready() -> void:
 		return
 
 	var version := int(_first("PRAGMA user_version").get("user_version", -1))
-	if version == SCHEMA_VERSION:
-		return
-	if version == 0 and _create_schema():
+	if version == SCHEMA_VERSION or (version == 0 and _create_schema()):
+		_execute(RESOLUTION_CATALOG)
 		return
 
 	push_error("Не удалось инициализировать БД версии %d" % version)
@@ -84,7 +99,7 @@ func get_languages() -> Array:
 
 
 func get_resolutions() -> Array:
-	return _rows("SELECT * FROM resolutions ORDER BY id")
+	return _rows("SELECT * FROM resolutions ORDER BY width, height")
 
 
 func get_mob_by_name(mob_name: String) -> Dictionary:

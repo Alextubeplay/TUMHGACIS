@@ -69,9 +69,9 @@ func _input(event):
 		if shift_settings and "mouse_sensitivity" in shift_settings:
 			sens = shift_settings.mouse_sensitivity * 0.00004
 		
-		rotate_y(-event.relative.x * sens)
+		rotate_y(-event.screen_relative.x * sens)
 		
-		camera_x_rotation -= event.relative.y * sens
+		camera_x_rotation -= event.screen_relative.y * sens
 		camera_x_rotation = clamp(camera_x_rotation, deg_to_rad(-70), deg_to_rad(70))
 
 func _check_interaction():

@@ -1,6 +1,6 @@
 extends VBoxContainer
 
-## Enter each version and its translation key from translations.csv, newest first.
+## Enter each version and its text or translation key from translations.csv, newest first.
 @export var releases: Dictionary[String, String] = {}
 @export var card_style: StyleBox
 

@@ -1,7 +1,7 @@
 extends Node
 
 const DEFAULT_WINDOW_MODE = DisplayServer.WINDOW_MODE_WINDOWED
-const DEFAULT_RESOLUTION_INDEX = 0
+const DEFAULT_RESOLUTION_ID = 1
 const DEFAULT_VSYNC_ENABLED = true
 const DEFAULT_MASTER_VOLUME = 50.0
 const DEFAULT_MUSIC_VOLUME = 30.0
@@ -272,7 +272,7 @@ func _load_config():
 	if s.is_empty():
 		window_mode = DEFAULT_WINDOW_MODE
 		vsync_enabled = DEFAULT_VSYNC_ENABLED
-		resolution_index = DEFAULT_RESOLUTION_INDEX
+		resolution_index = _default_resolution_index()
 		mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
 		hear_loss_mode = DEFAULT_HEAR_LOSS_MODE
 		endless_mode = DEFAULT_ENDLESS_MODE
@@ -284,7 +284,8 @@ func _load_config():
 	else:
 		window_mode = window_modes[maxi(0, window_mode_ids.find(s.window_mode_id))]
 		vsync_enabled = bool(int(s.get("vsync", 1)))
-		resolution_index = maxi(0, resolution_ids.find(s.resolution_id))
+		var saved_resolution_index := resolution_ids.find(s.resolution_id)
+		resolution_index = saved_resolution_index if saved_resolution_index >= 0 else _default_resolution_index()
 		mouse_sensitivity = float(s.get("mouse_sensitivity", DEFAULT_MOUSE_SENSITIVITY))
 		hear_loss_mode = bool(int(s.get("hear_loss_mode", 0)))
 		endless_mode = bool(int(s.get("endless_mode", 0)))
@@ -320,6 +321,10 @@ func _apply_resolution() -> void:
 		DisplayServer.window_set_size(resolutions[resolution_index])
 
 
+func _default_resolution_index() -> int:
+	return maxi(0, resolution_ids.find(DEFAULT_RESOLUTION_ID))
+
+
 func _apply_volume(bus_name: String, value: float) -> void:
 	var bus_index = AudioServer.get_bus_index(bus_name)
 	if bus_index != -1:
@@ -328,7 +333,7 @@ func _apply_volume(bus_name: String, value: float) -> void:
 
 func reset_graphics() -> void:
 	window_mode = DEFAULT_WINDOW_MODE
-	resolution_index = DEFAULT_RESOLUTION_INDEX
+	resolution_index = _default_resolution_index()
 	vsync_enabled = DEFAULT_VSYNC_ENABLED
 
 func reset_audio() -> void:

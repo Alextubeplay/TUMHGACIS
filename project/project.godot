@@ -25,6 +25,13 @@ ShiftSettings="*res://scripts/Shift_settings.gd"
 AudioManager="*uid://botg0gdnfyrpp"
 Database="*uid://dvsf66di64iwm"
 
+[display]
+
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [dotnet]
 
 project/assembly_name="TUMHGACIS"
