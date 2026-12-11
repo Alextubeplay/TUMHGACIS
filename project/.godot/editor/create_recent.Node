@@ -1,14 +1,14 @@
+VBoxContainer
+Button
 Label
 AudioStreamPlayer
 AudioStreamPlayer3D
 CPUParticles3D
 MeshInstance3D
 GPUParticles3D
-Button
 TextureRect
 CheckButton
 HSlider
 CheckBox
 OptionButton
 HBoxContainer
-VBoxContainer

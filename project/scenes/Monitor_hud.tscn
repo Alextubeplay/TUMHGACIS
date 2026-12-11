@@ -3,11 +3,9 @@
 [ext_resource type="Script" uid="uid://dd1wth7ju1mym" path="res://scripts/Monitor_hud.gd" id="1_htkf8"]
 [ext_resource type="Theme" uid="uid://dexvgj0yl2v6c" path="res://themes/Monitor_hub.tres" id="1_whxpw"]
 [ext_resource type="Texture2D" uid="uid://bfmvhskr8a43p" path="res://textures/menus/security/Scheme.png" id="2_73lp5"]
-[ext_resource type="Theme" uid="uid://gdbaqoskxmiy" path="res://themes/Monitor_sidebar_buttons.tres" id="2_aa8f5"]
 [ext_resource type="Script" uid="uid://pg7lwp1u1w1i" path="res://scripts/Cameras_manager.gd" id="2_b2qj4"]
 [ext_resource type="Script" uid="uid://bi84joraxpmjl" path="res://scripts/Tasks_manager.gd" id="2_lrsg4"]
 [ext_resource type="Script" uid="uid://c5y0yk7rfvkw1" path="res://scripts/Camera_go_away.gd" id="2_vlx1f"]
-[ext_resource type="Texture2D" uid="uid://io451gx5cade" path="res://textures/menus/monitor/Start.png" id="3_5oqps"]
 [ext_resource type="Theme" uid="uid://mbqgf0bksrty" path="res://themes/Colorful_wires_buttons.tres" id="3_o6tup"]
 [ext_resource type="Script" uid="uid://nxrt66n17uvy" path="res://scripts/Information_manager.gd" id="6_lrsg4"]
 
@@ -230,12 +228,6 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 8
 script = ExtResource("2_lrsg4")
-
-[node name="Start_button" type="Button" parent="MarginContainer/TabContainer/TASKS/Window/HBoxContainer/Hud" unique_id=1156196528]
-layout_mode = 2
-focus_mode = 0
-theme = ExtResource("2_aa8f5")
-icon = ExtResource("3_5oqps")
 
 [node name="Tasks_counter" type="Label" parent="MarginContainer/TabContainer/TASKS/Window/HBoxContainer/Hud" unique_id=1593267611]
 layout_mode = 2

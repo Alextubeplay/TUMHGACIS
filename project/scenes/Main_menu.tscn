@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c4w1m4lq41dh1" path="res://scripts/Main_menu.gd" id="1_ow2sg"]
 [ext_resource type="Texture2D" uid="uid://qocy0x5steki" path="res://models/map/textures/Rust_bake.001.png" id="1_u5440"]
 [ext_resource type="PackedScene" uid="uid://gcvgsdmlrg62" path="res://scenes/Projector.tscn" id="2_d1rr7"]
+[ext_resource type="Theme" uid="uid://mbqgf0bksrty" path="res://themes/Colorful_wires_buttons.tres" id="4_3tmrh"]
 [ext_resource type="PackedScene" uid="uid://bwuqufy1ddrdp" path="res://scenes/Game_settings.tscn" id="4_qtdab"]
 [ext_resource type="AudioStream" uid="uid://e1ct6t8m7lsr" path="res://sounds/alien.wav" id="5_610dt"]
 
@@ -100,6 +101,20 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.98
 environment = SubResource("Environment_d1rr7")
 
 [node name="Main_menu" type="CanvasLayer" parent="." unique_id=178888722]
+
+[node name="Changelog" type="Button" parent="Main_menu" unique_id=1213404215]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -57.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("4_3tmrh")
+theme_override_font_sizes/font_size = 22
+text = "CHANGELOG"
 
 [node name="Menu" type="VBoxContainer" parent="Main_menu" unique_id=1655080574]
 anchors_preset = 8
