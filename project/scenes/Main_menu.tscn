@@ -6,7 +6,7 @@
 [ext_resource type="Theme" uid="uid://mbqgf0bksrty" path="res://themes/Colorful_wires_buttons.tres" id="4_3tmrh"]
 [ext_resource type="PackedScene" uid="uid://bwuqufy1ddrdp" path="res://scenes/Game_settings.tscn" id="4_qtdab"]
 [ext_resource type="AudioStream" uid="uid://e1ct6t8m7lsr" path="res://sounds/alien.wav" id="5_610dt"]
-[ext_resource type="PackedScene" path="res://scenes/Changelog_menu.tscn" id="6_changelog"]
+[ext_resource type="PackedScene" uid="uid://cukxxkdhlfyxp" path="res://scenes/Changelog_menu.tscn" id="6_changelog"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vo6s"]
 resource_name = "Rust"
@@ -297,8 +297,7 @@ size_flags_vertical = 8
 theme_override_font_sizes/font_size = 60
 text = "MENU_BACK"
 
-[node name="Changelog_menu" parent="Main_menu" instance=ExtResource("6_changelog")]
-visible = false
+[node name="Changelog_menu" parent="Main_menu" unique_id=1355905743 instance=ExtResource("6_changelog")]
 
 [node name="Menu_music" type="AudioStreamPlayer" parent="Main_menu" unique_id=2037512127]
 stream = ExtResource("5_610dt")

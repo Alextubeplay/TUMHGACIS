@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cukxxkdhlfyxp"]
 
-[ext_resource type="Script" path="res://scripts/Changelog_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://cta353qjtmbb2" path="res://scripts/Changelog_menu.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 20.0
@@ -14,7 +14,8 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.26, 0.26, 0.28, 1)
 
-[node name="Changelog_menu" type="VBoxContainer"]
+[node name="Changelog_menu" type="VBoxContainer" unique_id=1583051923]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -27,34 +28,39 @@ grow_vertical = 2
 theme_override_constants/separation = 12
 script = ExtResource("1")
 releases = Dictionary[String, String]({
-"0.0.0": "• Кратко опиши главное изменение версии.\n• Добавь остальные изменения отдельными строками."
+"1.0.0": "Основная игра доделана и состоялся закрытый релиз!",
+"1.0.1": "Исправлены основные баги",
+"1.0.2": "Переработан интерфейс монитора и добавлен список изменений",
+"1.0.3": "Добавлен бесконечный режим и статистика игры",
+"1.0.4": "В игру добавленя привязка к базе данных"
 })
 card_style = SubResource("StyleBoxFlat_card")
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1793521336]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "CHANGELOG"
 horizontal_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=1239379859]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Versions" type="VBoxContainer" parent="Scroll"]
+[node name="Versions" type="VBoxContainer" parent="Scroll" unique_id=642296015]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="Empty" type="Label" parent="Scroll/Versions"]
+[node name="Empty" type="Label" parent="Scroll/Versions" unique_id=267891971]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "CHANGELOG_EMPTY"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Back" type="Button" parent="."]
+[node name="Back" type="Button" parent="." unique_id=131659278]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "MENU_BACK"

@@ -1,2 +1,5 @@
-res://localization/translations.en.translation
-res://localization/translations.ru.translation
+res://scenes/Changelog_menu.tscn
+res://models/materials/outline_material.gdshader
+res://shaders/light_outline.gdshader
+res://themes/Monitor_hub.tres
+res://themes/Right_wire_sockets.tres
