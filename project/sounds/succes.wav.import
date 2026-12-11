@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cv7kokgnf2b06"
-path="res://.godot/imported/bleach_near.wav-227144b33237c34ae16abbbea3d695f3.sample"
+uid="uid://ddottwfava738"
+path="res://.godot/imported/succes.wav-46f96f33e2c24a81611b84a1b3322f2d.sample"
 
 [deps]
 
-source_file="res://sounds/bleach_near.wav"
-dest_files=["res://.godot/imported/bleach_near.wav-227144b33237c34ae16abbbea3d695f3.sample"]
+source_file="res://sounds/succes.wav"
+dest_files=["res://.godot/imported/succes.wav-46f96f33e2c24a81611b84a1b3322f2d.sample"]
 
 [params]
 
