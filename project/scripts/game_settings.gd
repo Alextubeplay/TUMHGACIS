@@ -205,7 +205,7 @@ func _refresh_visible_statistics(_tab: int = -1) -> void:
 		values[key + "_fight_off"] = entry.fight_off
 		if entry.name == "Bleach":
 			values.door_loses = entry.door_losses
-	if not mobs.is_empty() and mobs[0].losses > 0:
+	if not mobs.is_empty() and mobs[0].losses + mobs[0].door_losses > 0:
 		values.most_hated_monster = mobs[0].name
 
 	for key in _statistics_labels:

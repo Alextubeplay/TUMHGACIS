@@ -220,7 +220,8 @@ func get_statistics_mobs() -> Array:
 			LEFT JOIN defeats df ON m.id = df.mob_id
 		)
 		SELECT name, losses, door_losses, fight_off FROM totals
-		ORDER BY CAST(losses AS REAL) / MAX(fight_off, 1) DESC, losses DESC, id
+		ORDER BY CAST(losses + door_losses AS REAL) / MAX(fight_off, 1) DESC,
+			losses + door_losses DESC, id
 	""")
 
 
