@@ -225,6 +225,8 @@ var hear_loss_mode: bool:
 
 var endless_mode: bool:
 	set(value):
+		if shift_active:
+			return
 		endless_mode = value
 		_save_config()
 

@@ -28,6 +28,8 @@ func toggle_crematory():
 	AudioManager.play_door()
 
 	is_opened = !is_opened
+	if not is_opened:
+		AudioManager.stop_bleach_nearby()
 	var target_rotation = OPEN_ANGLE if is_opened else CLOSED_ANGLE
 	var tween = create_tween()
 	tween.tween_property(self, "rotation:y", target_rotation, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)

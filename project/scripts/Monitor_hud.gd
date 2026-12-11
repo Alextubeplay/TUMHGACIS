@@ -31,4 +31,4 @@ func _on_monitor_visibility_changed() -> void:
 
 
 func _update_task_processing(_tab_index: int = -1) -> void:
-	tasks_manager.set_task_processing(visible and tabs.get_current_tab_control() == tasks_tab)
+	tasks_manager.set_monitor_state(visible, tabs.get_current_tab_control() == tasks_tab)

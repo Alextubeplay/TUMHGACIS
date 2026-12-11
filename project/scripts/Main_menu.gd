@@ -5,6 +5,8 @@ extends Node3D
 @onready var how_to_play_menu_container = $Main_menu/How_to_play_menu
 @onready var credits_menu_container = $Main_menu/Credits_menu
 @onready var settings_menu_container = $Main_menu/Game_settings
+@onready var changelog_button: Button = $Main_menu/Changelog
+@onready var changelog_menu: Control = $Main_menu/Changelog_menu
 
 func _ready() -> void:
 	main_menu_container.show()
@@ -19,6 +21,9 @@ func _ready() -> void:
 	main_menu_container.get_node("How_to_play").pressed.connect(_on_how_to_play_pressed)
 	main_menu_container.get_node("Credits").pressed.connect(_on_credits_pressed)
 	main_menu_container.get_node("Exit").pressed.connect(_on_exit_pressed)
+	main_menu_container.visibility_changed.connect(func(): changelog_button.visible = main_menu_container.visible)
+	changelog_button.pressed.connect(_on_changelog_pressed)
+	changelog_menu.get_node("Back").pressed.connect(_on_changelog_back_pressed)
 	
 	difficulty_menu_container.get_node("HBoxContainer/1").pressed.connect(_on_difficulty_selected.bind(1))
 	difficulty_menu_container.get_node("HBoxContainer/2").pressed.connect(_on_difficulty_selected.bind(2))
@@ -79,6 +84,14 @@ func _on_credits_pressed() -> void:
 
 func _on_credits_back_pressed() -> void:
 	credits_menu_container.hide()
+	main_menu_container.show()
+
+func _on_changelog_pressed() -> void:
+	main_menu_container.hide()
+	changelog_menu.show()
+
+func _on_changelog_back_pressed() -> void:
+	changelog_menu.hide()
 	main_menu_container.show()
 
 func _update_difficulty_colors() -> void:

@@ -71,3 +71,6 @@ bus = &"Sounds"
 
 [node name="Hypnosis" type="AudioStreamPlayer" parent="." unique_id=505813342]
 bus = &"Sounds"
+
+[node name="BleachNearby" type="AudioStreamPlayer" parent="."]
+bus = &"Sounds"

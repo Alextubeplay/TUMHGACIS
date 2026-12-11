@@ -169,6 +169,8 @@ func _die(reason, killer = null):
 	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	shift_settings.last_death_reason = reason.to_upper()
+	if shift_settings.last_death_reason in ["BLEACH", "DOOR"]:
+		AudioManager.stop_bleach_nearby()
 	shift_settings.finish_shift(shift_settings.last_death_reason)
 	
 	if is_monitoring:

@@ -33,6 +33,7 @@ extends Node
 @onready var rage_player: AudioStreamPlayer = $Rage
 @onready var footsteps_player: AudioStreamPlayer = $Footsteps
 @onready var hypnosis_player: AudioStreamPlayer = $Hypnosis
+@onready var bleach_nearby_player: AudioStreamPlayer = $BleachNearby
 
 
 func _ready() -> void:
@@ -66,7 +67,7 @@ func _play_effect(stream: AudioStream) -> void:
 
 
 func stop_shift_audio() -> void:
-	for player in [ambient_player, rage_player, footsteps_player, hypnosis_player]:
+	for player in [ambient_player, rage_player, footsteps_player, hypnosis_player, bleach_nearby_player]:
 		player.stop()
 	for effect in get_children():
 		if effect.is_in_group("shift_sound_effects"):
@@ -95,7 +96,13 @@ func play_door() -> void:
 
 
 func play_bleach_nearby() -> void:
-	_play_effect(bleach_nearby)
+	if bleach_nearby != null:
+		bleach_nearby_player.stream = bleach_nearby
+		bleach_nearby_player.play()
+
+
+func stop_bleach_nearby() -> void:
+	bleach_nearby_player.stop()
 
 
 func play_bleach_left() -> void:
