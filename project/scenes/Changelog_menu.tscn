@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cukxxkdhlfyxp"]
 
 [ext_resource type="Script" uid="uid://cta353qjtmbb2" path="res://scripts/Changelog_menu.gd" id="1"]
+[ext_resource type="Resource" path="res://localization/Release_notes.tres" id="2_releases"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 20.0
@@ -27,13 +28,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 script = ExtResource("1")
-releases = Dictionary[String, String]({
-"1.0.0": "Основная игра доделана и состоялся закрытый релиз!",
-"1.0.1": "Исправлены основные баги",
-"1.0.2": "Переработан интерфейс монитора и добавлен список изменений",
-"1.0.3": "Добавлен бесконечный режим и статистика игры",
-"1.0.4": "В игру добавленя привязка к базе данных"
-})
+releases = ExtResource("2_releases")
 card_style = SubResource("StyleBoxFlat_card")
 
 [node name="Title" type="Label" parent="." unique_id=1793521336]

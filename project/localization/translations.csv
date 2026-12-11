@@ -6,6 +6,11 @@ MENU_HOW_TO_PLAY,How to Play,Как играть
 MENU_CREDITS,Credits,Авторы
 CHANGELOG,Changelog,Список изменений
 CHANGELOG_EMPTY,No release notes yet,Записей об изменениях пока нет
+CHANGELOG100,The core game is complete and the closed release is live!,Основная игра доделана и состоялся закрытый релиз!
+CHANGELOG101,Fixed the main bugs,Исправлены основные баги
+CHANGELOG102,Reworked the monitor interface and added the changelog,Переработан интерфейс монитора и добавлен список изменений
+CHANGELOG103,Added endless mode and game statistics,Добавлен бесконечный режим и статистика игры
+CHANGELOG104,Integrated the game with the database,В игру добавлена привязка к базе данных
 MENU_EXIT,Exit,Выход
 MENU_BACK,Back,Назад
 SETTINGS_TITLE,SETTINGS,НАСТРОЙКИ

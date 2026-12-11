@@ -1,15 +1,19 @@
 extends VBoxContainer
 
-## Enter each version and its text or translation key from translations.csv, newest first.
-@export var releases: Dictionary[String, String] = {}
+const ReleaseNotes = preload("res://scripts/Release_notes.gd")
+
+@export var releases: ReleaseNotes
 @export var card_style: StyleBox
 
 @onready var versions: VBoxContainer = $Scroll/Versions
 
 
 func _ready() -> void:
-	$Scroll/Versions/Empty.visible = releases.is_empty()
-	for version in releases:
+	var release_versions: Array[String] = []
+	if releases != null:
+		release_versions = releases.newest_first()
+	$Scroll/Versions/Empty.visible = release_versions.is_empty()
+	for version in release_versions:
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", card_style)
 		versions.add_child(card)
@@ -24,7 +28,7 @@ func _ready() -> void:
 		content.add_child(title)
 
 		var changes := Label.new()
-		changes.text = releases[version]
+		changes.text = releases.entries[version]
 		changes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		changes.add_theme_font_size_override("font_size", 20)
 		content.add_child(changes)

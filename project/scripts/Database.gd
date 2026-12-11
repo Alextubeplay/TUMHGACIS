@@ -2,6 +2,7 @@ extends Node
 
 const USER_PATH := "user://game-v6.db"
 const SCHEMA_VERSION := 6
+const RELEASE_NOTES := preload("res://localization/Release_notes.tres")
 const SETTINGS_COLUMNS := (
 	"version_id, language_id, window_mode_id, resolution_id, difficulty_id, vsync, "
 	+ "master_volume, music_volume, sounds_volume, mouse_sensitivity, hear_loss_mode, endless_mode"
@@ -38,6 +39,7 @@ func _ready() -> void:
 	var version := int(_first("PRAGMA user_version").get("user_version", -1))
 	if version == SCHEMA_VERSION or (version == 0 and _create_schema()):
 		_execute(RESOLUTION_CATALOG)
+		_sync_release_versions()
 		return
 
 	push_error("Не удалось инициализировать БД версии %d" % version)
@@ -57,15 +59,55 @@ func _create_schema() -> bool:
 		if not statement.strip_edges().is_empty() and not _execute(statement):
 			_execute("ROLLBACK")
 			return false
-	var game_version := str(ProjectSettings.get_setting("application/config/version", ""))
-	if game_version.is_empty():
-		game_version = "dev"
-	if _execute("INSERT INTO versions VALUES (1, ?, ?, 'Shift statistics')", [game_version, SCHEMA_VERSION]) \
+	var game_version := _current_game_version()
+	var comment: String = RELEASE_NOTES.entries.get(game_version, "Shift statistics")
+	if _execute("INSERT INTO versions VALUES (1, ?, ?, ?)", [game_version, SCHEMA_VERSION, comment]) \
 			and _execute("INSERT INTO settings VALUES (1, 1, 1, 1, 1, 1, 1, 50.0, 30.0, 30.0, 50.0, 0, 0)") \
 			and _execute("PRAGMA user_version = %d" % SCHEMA_VERSION) and _execute("COMMIT"):
 		return true
 	_execute("ROLLBACK")
 	return false
+
+
+func _current_game_version() -> String:
+	var configured := str(ProjectSettings.get_setting("application/config/version", ""))
+	if not configured.is_empty():
+		return configured
+	var releases: Array[String] = RELEASE_NOTES.newest_first()
+	return "dev" if releases.is_empty() else releases[0]
+
+
+func _sync_release_versions() -> void:
+	if not _execute("BEGIN IMMEDIATE"):
+		return
+	var game_version := _current_game_version()
+	var releases := RELEASE_NOTES.entries.duplicate()
+	if not releases.has(game_version):
+		releases[game_version] = "Shift statistics"
+	for version in releases:
+		if not _save_version(version, releases[version]):
+			_execute("ROLLBACK")
+			return
+
+	var current := _first("""
+		SELECT id FROM versions WHERE game_version = ? AND schema_version = ? ORDER BY id LIMIT 1
+	""", [game_version, SCHEMA_VERSION])
+	if not current.is_empty() and _execute("""
+		UPDATE settings SET version_id = ? WHERE id = 1 AND version_id <> ?
+	""", [current.id, current.id]) and _execute("COMMIT"):
+		return
+	_execute("ROLLBACK")
+
+
+func _save_version(version: String, comment: String) -> bool:
+	var row := _first("""
+		SELECT id, comment FROM versions WHERE game_version = ? AND schema_version = ? ORDER BY id LIMIT 1
+	""", [version, SCHEMA_VERSION])
+	if row.is_empty():
+		return _execute("""
+			INSERT INTO versions (game_version, schema_version, comment) VALUES (?, ?, ?)
+		""", [version, SCHEMA_VERSION, comment])
+	return row.comment == comment or _execute("UPDATE versions SET comment = ? WHERE id = ?", [comment, row.id])
 
 
 func _execute(sql: String, bindings: Array = []) -> bool:
