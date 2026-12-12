@@ -35,7 +35,7 @@ func toggle_crematory():
 	tween.tween_property(self, "rotation:y", target_rotation, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 	if not is_opened:
-		await get_tree().create_timer(3.0).timeout
+		await get_tree().create_timer(3.0, false).timeout
 		if not is_opened and not is_kicked:
 			toggle_crematory()
 

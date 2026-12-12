@@ -24,12 +24,13 @@ func _ready() -> void:
 		if settings_menu_container.has_node("Back"):
 			settings_menu_container.get_node("Back").pressed.connect(_on_settings_back_pressed)
 
-func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("Escape"):
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("Escape") and not event.is_echo():
 		if get_tree().paused:
 			resume_game()
 		elif player and player.alive and not player.is_monitoring:
 			pause_game()
+		get_viewport().set_input_as_handled()
 
 func pause_game() -> void:
 	get_tree().paused = true

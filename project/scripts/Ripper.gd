@@ -30,8 +30,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not player.alive:
 		return
+	if not shift_settings.is_ripper_active:
+		ripper_indicator.hide()
+		return
 
-	if vent.is_opened and shift_settings.is_ripper_active:
+	if vent.is_opened:
 		retreat_timer = 0.0
 		var is_rage = shift_settings.is_rage_mode_active if shift_settings else false
 		if is_rage and not is_cooldown and ripper_position != "nearest" and timer > 1.0:

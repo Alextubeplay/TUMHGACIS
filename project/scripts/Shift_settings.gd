@@ -10,6 +10,12 @@ const DEFAULT_MOUSE_SENSITIVITY = 50.0
 const DEFAULT_HEAR_LOSS_MODE = false
 const DEFAULT_ENDLESS_MODE = false
 const DEFAULT_LANGUAGE_INDEX = 0
+const MOB_FLAGS := {
+	"Bleach": "is_bleach_active",
+	"Hypno": "is_hypno_active",
+	"Ripper": "is_ripper_active",
+	"Bloody": "is_valve_active",
+}
 
 var difficulty = 1
 var shift_timer = 120.0
@@ -104,18 +110,25 @@ func prepare_shift() -> void:
 	var picked: Array = Database.pick_mobs_for_shift(difficulty)
 	for row in picked:
 		var n := str(row["name"])
-		selected_mobs.append(n)
+		if not MOB_FLAGS.has(n):
+			continue
 		_mob_ids[n] = row.id
 		_shift_mobs[row.id] = 0
-		match n:
-			"Bleach":
-				is_bleach_active = true
-			"Hypno":
-				is_hypno_active = true
-			"Ripper":
-				is_ripper_active = true
-			"Bloody":
-				is_valve_active = true
+		set_mob_active(n, true)
+
+
+func set_mob_active(mob_name: String, enabled: bool) -> void:
+	set(MOB_FLAGS[mob_name], enabled)
+	if enabled:
+		if not selected_mobs.has(mob_name):
+			selected_mobs.append(mob_name)
+		if not _mob_ids.has(mob_name):
+			var row := Database.get_mob_by_name(mob_name)
+			if not row.is_empty():
+				_mob_ids[mob_name] = row.id
+				_shift_mobs[row.id] = 0
+	else:
+		selected_mobs.erase(mob_name)
 
 func finish_shift(reason_code: String = "") -> void:
 	if not shift_active:
@@ -259,9 +272,9 @@ var sounds_volume: float:
 var _is_loading_config = false
 
 func _ready():
-	call_deferred("_load_config")
+	load_saved_settings.call_deferred()
 
-func _load_config():
+func load_saved_settings() -> void:
 	_is_loading_config = true
 
 	var s: Dictionary = {}

@@ -1,8 +1,13 @@
 extends Node
 
+signal statistics_changed
+
 const USER_PATH := "user://game-v6.db"
 const SCHEMA_VERSION := 6
 const RELEASE_NOTES := preload("res://localization/Release_notes.tres")
+const STAT_FIELDS := [
+	"games_played", "wins", "losses", "total_time_in_game", "total_tasks_completed",
+]
 const SETTINGS_COLUMNS := (
 	"version_id, language_id, window_mode_id, resolution_id, difficulty_id, vsync, "
 	+ "master_volume, music_volume, sounds_volume, mouse_sensitivity, hear_loss_mode, endless_mode"
@@ -28,12 +33,8 @@ var db: SQLite
 
 
 func _ready() -> void:
-	db = SQLite.new()
-	db.path = USER_PATH
-	db.foreign_keys = true
-	if not db.open_db():
-		push_error("Не открылась БД: " + db.error_message)
-		db = null
+	db = _open_database(USER_PATH)
+	if db == null:
 		return
 
 	var version := int(_first("PRAGMA user_version").get("user_version", -1))
@@ -77,9 +78,9 @@ func _current_game_version() -> String:
 	return "dev" if releases.is_empty() else releases[0]
 
 
-func _sync_release_versions() -> void:
+func _sync_release_versions() -> bool:
 	if not _execute("BEGIN IMMEDIATE"):
-		return
+		return false
 	var game_version := _current_game_version()
 	var releases := RELEASE_NOTES.entries.duplicate()
 	if not releases.has(game_version):
@@ -87,7 +88,7 @@ func _sync_release_versions() -> void:
 	for version in releases:
 		if not _save_version(version, releases[version]):
 			_execute("ROLLBACK")
-			return
+			return false
 
 	var current := _first("""
 		SELECT id FROM versions WHERE game_version = ? AND schema_version = ? ORDER BY id LIMIT 1
@@ -95,8 +96,9 @@ func _sync_release_versions() -> void:
 	if not current.is_empty() and _execute("""
 		UPDATE settings SET version_id = ? WHERE id = 1 AND version_id <> ?
 	""", [current.id, current.id]) and _execute("COMMIT"):
-		return
+		return true
 	_execute("ROLLBACK")
+	return false
 
 
 func _save_version(version: String, comment: String) -> bool:
@@ -249,6 +251,86 @@ func get_statistics() -> Dictionary:
 			WHERE sh.statistics_id = s.id AND dr.code = 'ASPHYXATION'
 		) AS asphyxiation_losses FROM statistics s WHERE s.id = 1
 	""")
+
+
+func change_statistic(field: String, value: Variant, add: bool) -> Dictionary:
+	if not STAT_FIELDS.has(field):
+		return {}
+	var expression := field + " + ?" if add else "?"
+	var bounds := " AND typeof(" + expression + ") = 'integer'"
+	if field == "total_time_in_game":
+		bounds = " AND " + expression + " <= 1.7976931348623157e308"
+	var result := _first(
+		"UPDATE statistics SET %s = %s WHERE id = 1 AND (%s) >= 0%s RETURNING %s"
+			% [field, expression, expression, bounds, field],
+		[value, value, value]
+	)
+	if not result.is_empty():
+		statistics_changed.emit()
+	return result
+
+
+func reset_statistics() -> bool:
+	if not _execute("BEGIN IMMEDIATE"):
+		return false
+	for statement in [
+		"DELETE FROM shift_tasks",
+		"DELETE FROM shift_mobs",
+		"DELETE FROM shifts",
+		"DELETE FROM settings WHERE id <> 1",
+		"UPDATE statistics SET games_played = 0, wins = 0, losses = 0, total_time_in_game = 0, total_tasks_completed = 0 WHERE id = 1",
+		"COMMIT",
+	]:
+		if not _execute(statement):
+			_execute("ROLLBACK")
+			return false
+	statistics_changed.emit()
+	return true
+
+
+func _open_database(path: String) -> SQLite:
+	var connection := SQLite.new()
+	connection.path = path
+	connection.foreign_keys = true
+	if connection.open_db():
+		return connection
+	push_error("Не открылась БД: " + connection.error_message)
+	return null
+
+
+func open_console_database() -> SQLite:
+	return _open_database(USER_PATH)
+
+
+func backup_database() -> String:
+	var timestamp := Time.get_datetime_string_from_system().replace(":", "-")
+	var path := "user://game-v6-backup-%s-%d.db" % [timestamp, Time.get_ticks_usec()]
+	if db != null and not FileAccess.file_exists(path) and db.backup_to(path):
+		return path
+	return ""
+
+
+func restore_initial_database() -> String:
+	if db == null:
+		db = _open_database(USER_PATH)
+	var backup := backup_database()
+	if backup.is_empty():
+		return ""
+
+	var live := db
+	var staging_path := backup.get_basename() + "-restore.db"
+	db = _open_database(staging_path)
+	var ready := db != null and _create_schema() and _execute(RESOLUTION_CATALOG) and _sync_release_versions()
+	if db != null:
+		db.close_db()
+	db = live
+
+	var restored := ready and db.restore_from(staging_path)
+	if FileAccess.file_exists(staging_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(staging_path))
+	if restored:
+		statistics_changed.emit()
+	return backup if restored else ""
 
 
 func get_statistics_tasks() -> Array:

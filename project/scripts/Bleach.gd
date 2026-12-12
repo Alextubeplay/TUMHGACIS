@@ -32,7 +32,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not player.alive: return
-	if not shift_settings.is_bleach_active: return
+	if not shift_settings.is_bleach_active:
+		bleach_indicator.hide()
+		return
 	if not crematory.is_opened:
 		if not is_processing_closure:
 			is_processing_closure = true
@@ -77,11 +79,12 @@ func _check_door_consequence():
 func _mob_kicks_door():
 	if not crematory.is_opened:
 		crematory.interaction_locked = true
-		await get_tree().create_timer(0.5).timeout
-		if not crematory.is_opened:
+		await get_tree().create_timer(0.5, false).timeout
+		if not crematory.is_opened and shift_settings.is_bleach_active and player.alive:
 			crematory.kick_at_player(player.global_position)
-			await get_tree().create_timer(0.45).timeout
-			player._die("DOOR", crematory)
+			await get_tree().create_timer(0.45, false).timeout
+			if shift_settings.is_bleach_active:
+				player._die("DOOR", crematory)
 		crematory.interaction_locked = false
 
 func _logic():

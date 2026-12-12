@@ -13,6 +13,10 @@ CHANGELOG103,Added endless mode and game statistics,Добавлен беско�
 CHANGELOG104,Integrated the game with the database,В игру добавлена привязка к базе данных
 MENU_EXIT,Exit,Выход
 MENU_BACK,Back,Назад
+DEV_CONSOLE_TITLE,Developer Console,Консоль разработчика
+DEV_CONSOLE_HINT,help · Tab completes · ↑/↓ recalls commands,help · Tab дополняет · ↑/↓ выбирают команду
+DEV_CONSOLE_COMMAND,Enter a command,Введи команду
+DEV_CONSOLE_DB_FOLDER,Game database folder,Папка базы данных игры
 SETTINGS_TITLE,SETTINGS,НАСТРОЙКИ
 TAB_GRAPHICS,Graphics,Графика
 TAB_SOUND,Sound,Звук

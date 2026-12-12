@@ -14,6 +14,8 @@ var pushes = 1
 var activations = 2
 
 var initial_rage_active = false
+var _blood_delay: SceneTreeTimer
+var _blood_fade: Tween
 
 func _ready() -> void:
 	if shift_settings:
@@ -82,9 +84,7 @@ func interact():
 			if blood_sound:
 				blood_sound.stop()
 
-			if death_blood:
-				var tween = create_tween()
-				tween.tween_property(death_blood, "color:a", 0.0, 0.3)
+			_fade_blood(0.0, 0.3)
 
 			if shift_settings and not initial_rage_active and not shift_settings.rage_triggered_by_valve:
 				var diff = shift_settings.difficulty
@@ -104,12 +104,37 @@ func interact():
 			AudioManager.play_bloody_valve_hit()
 
 func trigger_blood_spawning() -> void:
-	await get_tree().create_timer(1.0).timeout
-	if is_opened:
+	var delay := get_tree().create_timer(1.0, false)
+	_blood_delay = delay
+	await delay.timeout
+	if delay == _blood_delay and is_opened:
 		if blood_particles:
 			blood_particles.emitting = true
 		if blood_sound:
 			blood_sound.play()
-		if death_blood:
-			var tween = create_tween()
-			tween.tween_property(death_blood, "color:a", 0.15, 0.5)
+		_fade_blood(0.15, 0.5)
+
+
+func _fade_blood(alpha: float, duration: float) -> void:
+	if death_blood:
+		if _blood_fade:
+			_blood_fade.kill()
+		_blood_fade = create_tween()
+		_blood_fade.tween_property(death_blood, "color:a", alpha, duration)
+
+
+func cancel_attack() -> void:
+	if not is_opened:
+		return
+	is_opened = false
+	_blood_delay = null
+	if blood_particles:
+		blood_particles.emitting = false
+	if blood_sound:
+		blood_sound.stop()
+	if _blood_fade:
+		_blood_fade.kill()
+	if death_blood:
+		death_blood.color.a = 0.0
+	if valve_indicator:
+		valve_indicator.hide()

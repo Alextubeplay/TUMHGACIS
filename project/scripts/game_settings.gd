@@ -27,6 +27,7 @@ func _ready() -> void:
 		if child is Label and not child.text.ends_with("_TAB"):
 			_statistics_labels[child.name] = child.text
 	tabs.tab_changed.connect(_refresh_visible_statistics)
+	Database.statistics_changed.connect(_refresh_visible_statistics)
 	visibility_changed.connect(_on_visibility_changed)
 	update_ui()
 	_refresh_visible_statistics()

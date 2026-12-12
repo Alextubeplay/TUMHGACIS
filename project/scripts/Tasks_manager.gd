@@ -63,10 +63,10 @@ func clear_tasks():
 		current_game_instance.queue_free()
 	current_game_instance = null
 
-func load_minigame(path: String):
+func load_minigame(path: String) -> bool:
 	var scene := load(path) as PackedScene
 	if scene == null:
-		return
+		return false
 	clear_tasks()
 	current_game_path = path
 	last_completed_count = ShiftSettings.completed_tasks
@@ -75,6 +75,21 @@ func load_minigame(path: String):
 	tasks_container.add_child(current_game_instance)
 	if current_game_instance is Control:
 		current_game_instance.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return true
+
+
+func has_unfinished_task() -> bool:
+	return is_instance_valid(current_game_instance) and ShiftSettings.completed_tasks == last_completed_count
+
+
+func finish_debug_task(success: bool) -> void:
+	var task_name := current_game_path.get_file().get_basename()
+	if success:
+		ShiftSettings.complete_task(task_name)
+		clear_tasks()
+	else:
+		ShiftSettings.fail_task_attempt(task_name)
+		load_minigame(current_game_path)
 
 func _advance_task() -> void:
 	if ShiftSettings.rage_triggered_by_valve and ShiftSettings.rage_timer > 20.0:
@@ -83,7 +98,7 @@ func _advance_task() -> void:
 	if minigames.is_empty() or not ShiftSettings.can_start_task():
 		return
 	
-	if is_instance_valid(current_game_instance) and ShiftSettings.completed_tasks == last_completed_count:
+	if has_unfinished_task():
 		return
 	
 	var candidates := minigames.duplicate()

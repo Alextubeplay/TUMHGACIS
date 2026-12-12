@@ -213,7 +213,7 @@ func _die(reason, killer = null):
 				if killer.anim_player:
 					await killer.anim_player.animation_finished
 				else:
-					await get_tree().create_timer(1.5).timeout
+					await get_tree().create_timer(1.5, false).timeout
 		else:
 			if death_blood:
 				var blood_tween = create_tween()

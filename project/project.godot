@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 ShiftSettings="*res://scripts/Shift_settings.gd"
 AudioManager="*uid://botg0gdnfyrpp"
 Database="*uid://dvsf66di64iwm"
+DeveloperConsole="*res://scenes/Developer_console.tscn"
 
 [display]
 
