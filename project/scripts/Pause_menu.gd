@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 @export var player: Node3D
+var debug_paused := false
 
 @onready var pause_menu_container = $Menu
 @onready var resume_button: Button = $Menu/Continue
@@ -26,9 +27,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("Escape") and not event.is_echo():
-		if get_tree().paused:
+		if visible:
 			resume_game()
-		elif player and player.alive and not player.is_monitoring:
+		elif not get_tree().paused and player and player.alive and not player.is_monitoring:
 			pause_game()
 		get_viewport().set_input_as_handled()
 
@@ -41,7 +42,7 @@ func pause_game() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func resume_game() -> void:
-	get_tree().paused = false
+	get_tree().paused = debug_paused
 	hide()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -59,3 +60,8 @@ func _on_exit_pressed() -> void:
 	ShiftSettings.abandon_shift()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/Main_menu.tscn")
+
+
+func _exit_tree() -> void:
+	if debug_paused:
+		get_tree().paused = false

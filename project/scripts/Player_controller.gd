@@ -2,10 +2,17 @@ extends Node3D
 
 @export var MOUSE_SENSITIVITY: float = 0.002
 @export var CAMERA_OFFSET: Vector3 = Vector3(0, 1.5, 0) 
+const NOCLIP_SPEED := 12.0
 
 var alive = true
 var is_monitoring = false
 var camera_x_rotation: float = 0.0
+var godmode := false
+var noclip := false
+var _spawn_transform: Transform3D
+var _attack_origin: Transform3D
+var _normal_environment: Environment
+var _monitor_tween: Tween
 
 var current_hovered_object: Node3D = null
 const OUTLINE_MATERIAL = preload("res://models/materials/outline_material.tres")
@@ -18,8 +25,10 @@ const OUTLINE_MATERIAL = preload("res://models/materials/outline_material.tres")
 @onready var camera_raycast: RayCast3D = $SubViewportContainer/SubViewport/Camera3D/RayCast3D
 @onready var camera_3d: Camera3D = $SubViewportContainer/SubViewport/Camera3D
 @onready var monitor = get_node("../Monitor")
+@onready var world_environment: WorldEnvironment = get_node_or_null("../WorldEnvironment")
 
 func _ready():
+	_spawn_transform = global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	shift_settings.prepare_shift()
 	if oxygen_manager:
@@ -37,6 +46,8 @@ func _process(delta):
 		rage_vignette.modulate.a = lerp(rage_vignette.modulate.a, target_alpha, delta * 5.0)
 	
 	if not is_monitoring:
+		if noclip:
+			_move_noclip(delta)
 		camera_3d.global_position = global_position + CAMERA_OFFSET
 		camera_3d.global_rotation = Vector3(camera_x_rotation, rotation.y, 0)
 		_handle_interaction_highlight()
@@ -49,6 +60,44 @@ func _process(delta):
 	if not shift_settings.shift_endless and shift_settings.completed_tasks >= shift_settings.amount_of_tasks and shift_settings.shift_timer <= 0:
 		if not (shift_settings.rage_triggered_by_valve and shift_settings.is_rage_mode_active):
 			_win()
+
+
+func set_fullbright(enabled: bool) -> void:
+	if world_environment == null or world_environment.environment == null:
+		return
+	if enabled and _normal_environment == null:
+		_normal_environment = world_environment.environment
+		var bright := _normal_environment.duplicate() as Environment
+		bright.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		bright.ambient_light_color = Color.WHITE
+		bright.ambient_light_energy = 1.0
+		bright.ambient_light_sky_contribution = 0.0
+		bright.fog_enabled = false
+		bright.volumetric_fog_enabled = false
+		world_environment.environment = bright
+	elif not enabled and _normal_environment != null:
+		world_environment.environment = _normal_environment
+		_normal_environment = null
+
+
+func set_noclip(enabled: bool) -> void:
+	if noclip == enabled:
+		return
+	noclip = enabled
+	if not noclip:
+		camera_x_rotation = 0.0
+		if alive:
+			global_transform = _spawn_transform
+		else:
+			_attack_origin = _spawn_transform
+
+
+func _move_noclip(delta: float) -> void:
+	var horizontal := Input.get_vector("Left", "Right", "Up", "Down")
+	var vertical := float(Input.is_physical_key_pressed(KEY_SPACE)) - float(Input.is_physical_key_pressed(KEY_CTRL))
+	var direction := global_basis * Vector3(horizontal.x, 0, horizontal.y) + Vector3.UP * vertical
+	global_position += direction.limit_length() * NOCLIP_SPEED * delta
+
 
 func _input(event):
 	if not alive: return
@@ -139,8 +188,9 @@ func _enter_monitor():
 	
 	var cam_transform = monitor.get_camera_transform()
 	
-	var tween = create_tween().set_parallel(true)
-	tween.tween_property(camera_3d, "global_transform", cam_transform, 0.2).set_trans(Tween.TRANS_SINE)
+	_stop_monitor_tween()
+	_monitor_tween = create_tween()
+	_monitor_tween.tween_property(camera_3d, "global_transform", cam_transform, 0.2).set_trans(Tween.TRANS_SINE)
 
 func exit_monitor():
 	if not monitor.monitor_hud.visible:
@@ -154,26 +204,40 @@ func exit_monitor():
 	var target_position = global_position + CAMERA_OFFSET
 	var target_rotation = Vector3(0, rotation.y, 0)
 	
-	var tween = create_tween().set_parallel(true)
-	tween.tween_property(camera_3d, "global_position", target_position, 0.2).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(camera_3d, "global_rotation", target_rotation, 0.2).set_trans(Tween.TRANS_SINE)
-	
-	await tween.finished
-	is_monitoring = false
+	_stop_monitor_tween()
+	_monitor_tween = create_tween().set_parallel(true)
+	_monitor_tween.tween_property(camera_3d, "global_position", target_position, 0.2).set_trans(Tween.TRANS_SINE)
+	_monitor_tween.tween_property(camera_3d, "global_rotation", target_rotation, 0.2).set_trans(Tween.TRANS_SINE)
+	_monitor_tween.finished.connect(func():
+		is_monitoring = false
+		_monitor_tween = null
+	)
+
+
+func _stop_monitor_tween() -> void:
+	if _monitor_tween:
+		_monitor_tween.kill()
+		_monitor_tween = null
 
 func _die(reason, killer = null):
 	if not alive: return
+	var survives := godmode
+	_attack_origin = global_transform
+	var original_blood_alpha: float = death_blood.color.a if death_blood else 0.0
 	alive = false
 	
 	_clear_current_highlight()
 	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	shift_settings.last_death_reason = reason.to_upper()
-	if shift_settings.last_death_reason in ["BLEACH", "DOOR"]:
+	var death_reason: String = reason.to_upper()
+	if death_reason in ["BLEACH", "DOOR"]:
 		AudioManager.stop_bleach_nearby()
-	shift_settings.finish_shift(shift_settings.last_death_reason)
+	if not survives:
+		shift_settings.last_death_reason = death_reason
+		shift_settings.finish_shift(death_reason)
 	
 	if is_monitoring:
+		_stop_monitor_tween()
 		monitor.set_active(false)
 		is_monitoring = false
 
@@ -188,18 +252,15 @@ func _die(reason, killer = null):
 		
 	elif killer != null:
 		camera_3d.global_position = global_position + CAMERA_OFFSET
-		
 		var look_target = killer.global_position
-		var target_transform = camera_3d.global_transform.looking_at(look_target, Vector3.UP)
-		var target_rotation = target_transform.basis.get_euler()
-		
-		var body_target_transform = transform.looking_at(Vector3(look_target.x, global_position.y, look_target.z), Vector3.UP)
-		var target_rotation_y = body_target_transform.basis.get_euler().y
-		
-		var rot_tween = create_tween().set_parallel(true)
-		rot_tween.tween_property(camera_3d, "global_rotation", target_rotation, 0.4).set_trans(Tween.TRANS_SINE)
-		rot_tween.tween_property(self, "rotation:y", target_rotation_y, 0.4).set_trans(Tween.TRANS_SINE)
-		await rot_tween.finished
+		var flat_target := Vector3(look_target.x, global_position.y, look_target.z)
+		if not global_position.is_equal_approx(flat_target):
+			var target_rotation := camera_3d.global_transform.looking_at(look_target, Vector3.UP).basis.get_euler()
+			var target_rotation_y := global_transform.looking_at(flat_target, Vector3.UP).basis.get_euler().y
+			var rot_tween := create_tween().set_parallel(true)
+			rot_tween.tween_property(camera_3d, "global_rotation", target_rotation, 0.4).set_trans(Tween.TRANS_SINE)
+			rot_tween.tween_property(self, "global_rotation:y", target_rotation_y, 0.4).set_trans(Tween.TRANS_SINE)
+			await rot_tween.finished
 		
 		AudioManager.play_attack(reason)
 
@@ -208,19 +269,43 @@ func _die(reason, killer = null):
 			if death_blood:
 				var blood_tween = create_tween()
 				blood_tween.tween_property(death_blood, "color:a", 0.5, 0.2)
-			if killer.has_method("play_kill_animation"):
-				killer.play_kill_animation()
-				if killer.anim_player:
-					await killer.anim_player.animation_finished
-				else:
-					await get_tree().create_timer(1.5, false).timeout
+			await _play_mob_kill_animation(killer.anim_player, death_reason)
 		else:
 			if death_blood:
 				var blood_tween = create_tween()
 				blood_tween.tween_property(death_blood, "color:a", 1.0, 0.2)
 				await blood_tween.finished
+			if survives and death_reason == "HYPNO":
+				await _play_mob_kill_animation(killer.anim_player, death_reason)
 	
-	get_tree().change_scene_to_file("res://scenes/Death_screen.tscn")
+	if survives:
+		_recover_from_attack(death_reason, killer, original_blood_alpha)
+	else:
+		get_tree().change_scene_to_file("res://scenes/Death_screen.tscn")
+
+
+func _play_mob_kill_animation(anim_player: AnimationPlayer, reason: String) -> void:
+	var duration := 1.5
+	var animation_name := reason.to_lower().capitalize() + "_kill"
+	if anim_player and anim_player.has_animation(animation_name):
+		anim_player.stop()
+		anim_player.play(animation_name)
+		duration = anim_player.get_animation(animation_name).length / maxf(absf(anim_player.speed_scale), 0.01)
+	await get_tree().create_timer(duration, false).timeout
+
+
+func _recover_from_attack(reason: String, killer: Node, blood_alpha: float) -> void:
+	global_transform = _attack_origin
+	if death_blood:
+		death_blood.color.a = blood_alpha
+	if is_instance_valid(killer) and killer.has_method("reset_after_attack"):
+		killer.reset_after_attack()
+	if reason == "DOOR":
+		get_node("../Bleach").reset_after_attack()
+	elif reason == "ASPHYXATION":
+		oxygen_manager.refill_oxygen()
+	alive = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _win():
 	alive = false

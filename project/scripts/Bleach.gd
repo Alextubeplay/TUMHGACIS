@@ -19,6 +19,7 @@ var _warn_at_nearest := true
 @onready var player = $"../Player"
 @onready var bleach_indicator = $"../HUD/BleachNear"
 @onready var anim_player = $Bleach2/AnimationPlayer
+@onready var _spawn_basis := global_basis
 
 func _ready() -> void:
 	global_position = START_POS
@@ -83,8 +84,11 @@ func _mob_kicks_door():
 		if not crematory.is_opened and shift_settings.is_bleach_active and player.alive:
 			crematory.kick_at_player(player.global_position)
 			await get_tree().create_timer(0.45, false).timeout
-			if shift_settings.is_bleach_active:
+			if shift_settings.is_bleach_active and player.alive:
 				player._die("DOOR", crematory)
+			else:
+				crematory.reset_after_attack()
+				reset_after_attack()
 		crematory.interaction_locked = false
 
 func _logic():
@@ -128,6 +132,9 @@ func start_kill_sequence_movement():
 		anim_player.play("Bleach_moving")
 
 		while true:
+			await get_tree().process_frame
+			if not can_process():
+				continue
 			var target_pos = player.global_position
 			target_pos.y = FLOOR_Y
 			var dist = global_position.distance_to(target_pos)
@@ -137,8 +144,15 @@ func start_kill_sequence_movement():
 			global_position += direction * MOVE_SPEED * get_process_delta_time()
 			look_at(target_pos, Vector3.UP)
 			rotate_object_local(Vector3.UP, deg_to_rad(90))
-			await get_tree().process_frame
 
-func play_kill_animation():
-	if anim_player.has_animation("Bleach_kill"):
-		anim_player.play("Bleach_kill")
+
+func reset_after_attack() -> void:
+	anim_player.stop()
+	global_transform = Transform3D(_spawn_basis, START_POS)
+	bleach_position = "far"
+	timer = step_timer_base
+	is_processing_closure = false
+	is_cooldown = true
+	_warn_at_nearest = not _warn_at_nearest
+	bleach_indicator.hide()
+	hide()

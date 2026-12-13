@@ -16,6 +16,7 @@ var retreat_timer = 0.0
 @onready var player = get_node("../Player")
 @onready var ripper_indicator = get_node("../HUD/RipperNear")
 @onready var anim_player = $Ripper2/AnimationPlayer
+@onready var _spawn_transform := global_transform
 
 func _ready() -> void:
 	randomize()
@@ -102,6 +103,9 @@ func start_kill_sequence_movement():
 		anim_player.play("Ripper_moving")
 
 		while true:
+			await get_tree().process_frame
+			if not can_process():
+				continue
 			var target_pos = player.global_position
 			target_pos.y = global_position.y
 			var dist = global_position.distance_to(target_pos)
@@ -111,8 +115,14 @@ func start_kill_sequence_movement():
 			global_position += direction * MOVE_SPEED * get_process_delta_time()
 			look_at(target_pos, Vector3.UP)
 			rotate_object_local(Vector3.UP, deg_to_rad(90))
-			await get_tree().process_frame
 
-func play_kill_animation():
-	if anim_player.has_animation("Ripper_kill"):
-		anim_player.play("Ripper_kill")
+
+func reset_after_attack() -> void:
+	anim_player.stop()
+	global_transform = _spawn_transform
+	ripper_position = "far"
+	timer = step_timer_base
+	retreat_timer = 0.0
+	is_cooldown = true
+	ripper_indicator.hide()
+	hide()
