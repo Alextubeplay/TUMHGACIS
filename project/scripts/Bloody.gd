@@ -10,6 +10,7 @@ var kill_timer_base = 10.0
 @onready var valve = $"../Valve"
 @onready var player = $"../Player"
 @onready var anim_player = $Bloody2/AnimationPlayer
+@onready var _spawn_transform := global_transform
 
 func _ready() -> void:
 	hide()
@@ -42,6 +43,9 @@ func start_kill_sequence_movement():
 		anim_player.play("Bloody_moving")
 
 		while true:
+			await get_tree().process_frame
+			if not can_process():
+				continue
 			var target_pos = player.global_position
 			target_pos.y = FLOOR_Y
 
@@ -56,8 +60,10 @@ func start_kill_sequence_movement():
 			look_at(target_pos, Vector3.UP)
 			rotate_object_local(Vector3.UP, deg_to_rad(90))
 
-			await get_tree().process_frame
 
-func play_kill_animation():
-	if anim_player.has_animation("Bloody_kill"):
-		anim_player.play("Bloody_kill")
+func reset_after_attack() -> void:
+	anim_player.stop()
+	global_transform = _spawn_transform
+	timer = kill_timer_base
+	valve.cancel_attack()
+	hide()

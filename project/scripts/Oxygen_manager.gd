@@ -54,3 +54,10 @@ func _update_visual_effects():
 			death_fog.color.a = alpha
 		else:
 			death_fog.color.a = 0.0
+
+
+func refill_oxygen() -> void:
+	current_oxygen = max_oxygen
+	cooldown = tick_speed
+	_update_ui()
+	_update_visual_effects()

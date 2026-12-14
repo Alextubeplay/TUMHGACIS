@@ -4,6 +4,10 @@ const Tasks = preload("res://scripts/Tasks_manager.gd")
 const USAGE := {
 	"devmode": "devmode <0|1>",
 	"help": "help",
+	"fullbright": "fullbright <0|1>",
+	"noclip": "noclip <0|1>",
+	"pause": "pause <0|1>",
+	"godmode": "godmode <0|1>",
 	"task": "task list | end | complete | fail | set <name>",
 	"mobs": "mobs list | turn <name|*> <0|1>",
 	"stats": "stats list | clear <field|*> | set <field> <value> | add <field> <value>",
@@ -24,7 +28,7 @@ func execute(line: String, tree: SceneTree, browser: FileDialog) -> String:
 	var tokens := line.strip_edges().to_lower().replace("\t", " ").split(" ", false)
 	if tokens.is_empty():
 		return ""
-	if database_editor != null and tokens[0] not in ["db", "devmode"]:
+	if database_editor != null and tokens[0] not in ["db", "devmode", "help"]:
 		return _run_sql(line)
 	match tokens[0]:
 		"help":
@@ -38,6 +42,8 @@ func execute(line: String, tree: SceneTree, browser: FileDialog) -> String:
 			return "Developer mode enabled." if devmode else "Developer mode disabled."
 		"task":
 			return _task(tokens, tree)
+		"fullbright", "noclip", "pause", "godmode":
+			return _gameplay_toggle(tokens, tree)
 		"mobs":
 			return _mobs(tokens, tree)
 		"stats":
@@ -56,15 +62,42 @@ func execute(line: String, tree: SceneTree, browser: FileDialog) -> String:
 
 
 func _help() -> String:
-	return "\n".join([
+	var lines := PackedStringArray([
 		USAGE.devmode,
 		USAGE.help,
+		USAGE.fullbright,
+		USAGE.noclip,
+		USAGE.pause,
+		USAGE.godmode,
 		USAGE.task,
 		USAGE.mobs,
 		USAGE.stats,
 		"task list and stats list are available in the menu.",
-		"Task actions and mobs commands require a shift. Changes require devmode 1.",
+		"Gameplay toggles, task actions and mobs commands require a shift. Changes require devmode 1.",
 	])
+	if database_editor != null:
+		lines.append(USAGE.db)
+		lines.append("Enter a SQLite statement or use db edit 0 to exit SQL mode.")
+	return "\n".join(lines)
+
+
+func _gameplay_toggle(tokens: PackedStringArray, tree: SceneTree) -> String:
+	var command := tokens[0]
+	if tokens.size() != 2 or tokens[1] not in ["0", "1"]:
+		return USAGE[command]
+	var player = tree.get_first_node_in_group("player")
+	if not ShiftSettings.shift_active or player == null:
+		return NO_SHIFT
+	if not devmode:
+		return CHEATS_DISABLED
+
+	var enabled := tokens[1] == "1"
+	match command:
+		"fullbright": player.set_fullbright(enabled)
+		"noclip": player.set_noclip(enabled)
+		"pause": tree.current_scene.get_node("Pause").debug_paused = enabled
+		"godmode": player.godmode = enabled
+	return "%s %s." % [command, "enabled" if enabled else "disabled"]
 
 
 func _task(tokens: PackedStringArray, tree: SceneTree) -> String:
@@ -279,10 +312,10 @@ func _match_name(names: Array, requested: String) -> String:
 func completions(words: PackedStringArray) -> PackedStringArray:
 	var options := PackedStringArray()
 	if words.is_empty():
-		options = PackedStringArray(["db", "devmode"] if database_editor != null else USAGE.keys())
+		options = PackedStringArray(["db", "devmode", "help"] if database_editor != null else USAGE.keys())
 	else:
 		match words[0].to_lower():
-			"devmode":
+			"devmode", "fullbright", "noclip", "pause", "godmode":
 				if words.size() == 1:
 					options = PackedStringArray(["0", "1"])
 			"task":

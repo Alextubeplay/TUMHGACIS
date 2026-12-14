@@ -26,6 +26,7 @@ var _should_play_hypnosis = false
 @onready var hypno_indicator = get_node("../HUD/HypnoNear")
 @onready var death_hypno = get_node("../HUD/Death_hypno")
 @onready var anim_player = $Hypno2/AnimationPlayer
+@onready var _spawn_basis := global_basis
 
 func _ready() -> void:
 	global_position = START_POS
@@ -175,3 +176,13 @@ func _reset_hypno():
 		death_hypno.color.a = 0.0
 	global_position = START_POS
 	hide()
+
+
+func reset_after_attack() -> void:
+	anim_player.stop()
+	_reset_hypno()
+	global_basis = _spawn_basis
+	timer = step_timer_base
+	is_cooldown = true
+	hypno_indicator.hide()
+	AudioManager.set_hypno_sounds(false, false)

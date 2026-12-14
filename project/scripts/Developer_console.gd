@@ -67,7 +67,8 @@ func _is_toggle(event: InputEventKey) -> bool:
 func open_console() -> void:
 	if visible:
 		return
-	_previous_pause = get_tree().paused
+	var pause_menu = _get_pause_menu()
+	_previous_pause = get_tree().paused and (pause_menu == null or not pause_menu.debug_paused or pause_menu.visible)
 	_previous_mouse_mode = Input.mouse_mode
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -83,8 +84,14 @@ func close_console() -> void:
 	_commands.close_database_editor()
 	_completion_armed = false
 	hide()
-	get_tree().paused = _previous_pause
+	var pause_menu = _get_pause_menu()
+	get_tree().paused = _previous_pause or (pause_menu != null and pause_menu.debug_paused)
 	Input.mouse_mode = _previous_mouse_mode
+
+
+func _get_pause_menu() -> Node:
+	var scene := get_tree().current_scene
+	return scene.get_node_or_null("Pause") if scene != null else null
 
 
 func _submit(line: String) -> void:

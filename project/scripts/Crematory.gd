@@ -6,12 +6,14 @@ var is_kicked: bool = false
 var kick_speed: float = 30.0
 var kick_direction: Vector3 = Vector3.ZERO
 var interaction_locked: bool = false
+var _open_transform: Transform3D
 
 const OPEN_ANGLE = deg_to_rad(270)
 const CLOSED_ANGLE = deg_to_rad(180)
 
 func _ready():
 	rotation.y = OPEN_ANGLE if is_opened else CLOSED_ANGLE
+	_open_transform = global_transform
 
 func _process(delta):
 	if is_kicked:
@@ -46,3 +48,11 @@ func kick_at_player(player_pos: Vector3):
 	is_kicked = true
 	kick_direction = (player_pos - global_position).normalized()
 	kick_direction.y = 0
+
+
+func reset_after_attack() -> void:
+	global_transform = _open_transform
+	is_opened = true
+	is_kicked = false
+	interaction_locked = false
+	kick_direction = Vector3.ZERO
