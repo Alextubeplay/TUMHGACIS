@@ -219,7 +219,7 @@ vertical_scroll_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer" unique_id=1237575365]
 layout_mode = 2
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(640, 0)
 
 [node name="Mouse_sensetivity" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer" unique_id=2120583454]
 layout_mode = 2
@@ -240,6 +240,7 @@ tick_count = 6
 
 [node name="Mobile_controls" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 36
 
 [node name="CheckButton" type="CheckButton" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mobile_controls"]
 layout_mode = 2
@@ -248,13 +249,9 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "MOBILE_CONTROLS"
 
-[node name="Mirror_controls" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer"]
+[node name="Mirror" type="CheckButton" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mobile_controls"]
 layout_mode = 2
-
-[node name="CheckButton" type="CheckButton" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mirror_controls"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(232, 56)
 theme_override_font_sizes/font_size = 24
 text = "MIRROR_CONTROLS"
 

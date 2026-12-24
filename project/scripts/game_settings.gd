@@ -18,7 +18,7 @@ extends VBoxContainer
 @onready var tabs: TabContainer = $PanelContainer/VBoxContainer/TabContainer
 @onready var brightness_slider: HSlider = tabs.get_node("Graphics/ScrollContainer/VBoxContainer/Brightness/HSlider")
 @onready var mobile_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mobile_controls/CheckButton")
-@onready var mirror_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mirror_controls/CheckButton")
+@onready var mirror_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mobile_controls/Mirror")
 @onready var statistics_tab: MarginContainer = tabs.get_node("Statistics")
 @onready var statistics: VBoxContainer = statistics_tab.get_node("ScrollContainer/VBoxContainer")
 

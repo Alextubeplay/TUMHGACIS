@@ -151,13 +151,3 @@ offset_right = 8.0
 offset_bottom = 8.0
 focus_mode = 0
 theme = ExtResource("2_og710")
-
-[connection signal="gui_input" from="." to="." method="_on_gui_input"]
-[connection signal="pressed" from="Start_wire/wire_start1/wire_start1_button" to="." method="_on_wire_start_1_button_pressed"]
-[connection signal="pressed" from="Start_wire/wire_start2/wire_start2_button" to="." method="_on_wire_start_2_button_pressed"]
-[connection signal="pressed" from="Start_wire/wire_start3/wire_start3_button" to="." method="_on_wire_start_3_button_pressed"]
-[connection signal="pressed" from="Start_wire/wire_start4/wire_start4_button" to="." method="_on_wire_start_4_button_pressed"]
-[connection signal="pressed" from="End_wire/wire_end1/wire_end1_button" to="." method="_on_wire_end_1_button_pressed"]
-[connection signal="pressed" from="End_wire/wire_end2/wire_end2_button" to="." method="_on_wire_end_2_button_pressed"]
-[connection signal="pressed" from="End_wire/wire_end3/wire_end3_button" to="." method="_on_wire_end_3_button_pressed"]
-[connection signal="pressed" from="End_wire/wire_end4/wire_end4_button" to="." method="_on_wire_end_4_button_pressed"]

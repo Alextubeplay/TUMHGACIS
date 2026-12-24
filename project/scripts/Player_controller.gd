@@ -126,9 +126,10 @@ func _input(event):
 	if event.is_action_pressed("Interact"):
 		_check_interaction()
 	elif event is InputEventMouseMotion:
-		look_around(event.screen_relative * MOUSE_SENSITIVITY * (shift_settings.mouse_sensitivity / 50.0))
+		look_around(event.screen_relative * MOUSE_SENSITIVITY)
 
 func look_around(motion: Vector2) -> void:
+	motion *= shift_settings.mouse_sensitivity / ShiftSettings.DEFAULT_MOUSE_SENSITIVITY
 	rotate_y(-motion.x)
 	camera_x_rotation = clampf(camera_x_rotation - motion.y, deg_to_rad(-70), deg_to_rad(70))
 
