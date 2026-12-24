@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cph0we8y8ybqb"
 path.s3tc="res://.godot/imported/Vent_tstr.png-128aaf39874db1863991ec4ae990d93f.s3tc.ctex"
+path.etc2="res://.godot/imported/Vent_tstr.png-128aaf39874db1863991ec4ae990d93f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Vent_tstr.png"
-dest_files=["res://.godot/imported/Vent_tstr.png-128aaf39874db1863991ec4ae990d93f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Vent_tstr.png-128aaf39874db1863991ec4ae990d93f.s3tc.ctex", "res://.godot/imported/Vent_tstr.png-128aaf39874db1863991ec4ae990d93f.etc2.ctex"]
 
 [params]
 

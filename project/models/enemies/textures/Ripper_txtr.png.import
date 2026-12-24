@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0p6fgfpp2ijq"
 path.s3tc="res://.godot/imported/Ripper_txtr.png-455e8d886056ca5f490de9faee03fce1.s3tc.ctex"
+path.etc2="res://.godot/imported/Ripper_txtr.png-455e8d886056ca5f490de9faee03fce1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/enemies/textures/Ripper_txtr.png"
-dest_files=["res://.godot/imported/Ripper_txtr.png-455e8d886056ca5f490de9faee03fce1.s3tc.ctex"]
+dest_files=["res://.godot/imported/Ripper_txtr.png-455e8d886056ca5f490de9faee03fce1.s3tc.ctex", "res://.godot/imported/Ripper_txtr.png-455e8d886056ca5f490de9faee03fce1.etc2.ctex"]
 
 [params]
 

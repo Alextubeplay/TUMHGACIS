@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://p0b2eh27wqbp"
 path.s3tc="res://.godot/imported/Skin_txtr.png-eae7928b21c76b38f285807da5f30719.s3tc.ctex"
+path.etc2="res://.godot/imported/Skin_txtr.png-eae7928b21c76b38f285807da5f30719.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Skin_txtr.png"
-dest_files=["res://.godot/imported/Skin_txtr.png-eae7928b21c76b38f285807da5f30719.s3tc.ctex"]
+dest_files=["res://.godot/imported/Skin_txtr.png-eae7928b21c76b38f285807da5f30719.s3tc.ctex", "res://.godot/imported/Skin_txtr.png-eae7928b21c76b38f285807da5f30719.etc2.ctex"]
 
 [params]
 

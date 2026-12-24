@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://sxwfk2w5cwpf"
 path.s3tc="res://.godot/imported/Stool_txtr.png-444b3cb1bf78bc40acba850966e8c258.s3tc.ctex"
+path.etc2="res://.godot/imported/Stool_txtr.png-444b3cb1bf78bc40acba850966e8c258.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Stool_txtr.png"
-dest_files=["res://.godot/imported/Stool_txtr.png-444b3cb1bf78bc40acba850966e8c258.s3tc.ctex"]
+dest_files=["res://.godot/imported/Stool_txtr.png-444b3cb1bf78bc40acba850966e8c258.s3tc.ctex", "res://.godot/imported/Stool_txtr.png-444b3cb1bf78bc40acba850966e8c258.etc2.ctex"]
 
 [params]
 

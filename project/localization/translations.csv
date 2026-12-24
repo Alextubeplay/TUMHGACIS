@@ -11,6 +11,7 @@ CHANGELOG101,Fixed the main bugs,Исправлены основные баги
 CHANGELOG102,Reworked the monitor interface and added the changelog,Переработан интерфейс монитора и добавлен список изменений
 CHANGELOG103,Added endless mode and game statistics,Добавлен бесконечный режим и статистика игры
 CHANGELOG104,Integrated the game with the database,В игру добавлена привязка к базе данных
+CHANGELOG105,Added mobile controls and brightness settings,Добавлено мобильное управление и настройка яркости
 MENU_EXIT,Exit,Выход
 MENU_BACK,Back,Назад
 DEV_CONSOLE_TITLE,Developer Console,Консоль разработчика

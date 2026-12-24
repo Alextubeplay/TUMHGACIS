@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://bco6og8a0cg12" path="res://content/enemies/Bleach.tscn" id="6_7qsmt"]
 [ext_resource type="PackedScene" uid="uid://bwkndikixqdx8" path="res://scenes/Map.tscn" id="6_a6g5n"]
 [ext_resource type="PackedScene" uid="uid://dxnm7iv0poubx" path="res://content/enemies/Bloody.tscn" id="6_uxkiq"]
-[ext_resource type="Script" path="res://scripts/Touch_controls.gd" id="7_touch"]
 [ext_resource type="PackedScene" uid="uid://btsve70fqgifm" path="res://content/enemies/Hypno.tscn" id="7_o0okc"]
+[ext_resource type="Script" uid="uid://bl8hhxr4b8jh8" path="res://scripts/Touch_controls.gd" id="7_touch"]
 [ext_resource type="PackedScene" uid="uid://bjoiofq5r46ii" path="res://scenes/Lamp.tscn" id="8_08h5s"]
 [ext_resource type="PackedScene" uid="uid://gcvgsdmlrg62" path="res://scenes/Projector.tscn" id="9_gncci"]
 [ext_resource type="PackedScene" uid="uid://4eg14gcxlaq5" path="res://scenes/Lamp_latent.tscn" id="10_h41n4"]
@@ -294,10 +294,11 @@ text = "MENU_EXIT"
 [node name="Game_settings" parent="Pause" unique_id=856958942 instance=ExtResource("18_sqrha")]
 visible = false
 
-[node name="TouchLayer" type="CanvasLayer" parent="."]
+[node name="TouchLayer" type="CanvasLayer" parent="." unique_id=325918094]
 layer = 3
 
-[node name="TouchControls" type="Control" parent="TouchLayer"]
+[node name="TouchControls" type="Control" parent="TouchLayer" unique_id=1441317495]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

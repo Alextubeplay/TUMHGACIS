@@ -1,6 +1,6 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://b5xq8p8p4ppqm"]
 
-[ext_resource type="Script" path="res://scripts/Release_notes.gd" id="1"]
+[ext_resource type="Script" uid="uid://vr12p8luxr7h" path="res://scripts/Release_notes.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -9,5 +9,6 @@ entries = Dictionary[String, String]({
 "1.0.1": "CHANGELOG101",
 "1.0.2": "CHANGELOG102",
 "1.0.3": "CHANGELOG103",
-"1.0.4": "CHANGELOG104"
+"1.0.4": "CHANGELOG104",
+"1.0.5": "CHANGELOG105"
 })

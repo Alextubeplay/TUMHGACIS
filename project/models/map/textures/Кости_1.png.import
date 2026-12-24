@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhnos86ak3yt3"
 path.s3tc="res://.godot/imported/Кости_1.png-4f59bbaf9f350f5840cef6b81de090f6.s3tc.ctex"
+path.etc2="res://.godot/imported/Кости_1.png-4f59bbaf9f350f5840cef6b81de090f6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Кости_1.png"
-dest_files=["res://.godot/imported/Кости_1.png-4f59bbaf9f350f5840cef6b81de090f6.s3tc.ctex"]
+dest_files=["res://.godot/imported/Кости_1.png-4f59bbaf9f350f5840cef6b81de090f6.s3tc.ctex", "res://.godot/imported/Кости_1.png-4f59bbaf9f350f5840cef6b81de090f6.etc2.ctex"]
 
 [params]
 

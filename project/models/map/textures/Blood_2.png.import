@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://boh8og5aw7fkm"
 path.s3tc="res://.godot/imported/Blood_2.png-0f7b691f8a573a456f5672ebd526dcc4.s3tc.ctex"
+path.etc2="res://.godot/imported/Blood_2.png-0f7b691f8a573a456f5672ebd526dcc4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Blood_2.png"
-dest_files=["res://.godot/imported/Blood_2.png-0f7b691f8a573a456f5672ebd526dcc4.s3tc.ctex"]
+dest_files=["res://.godot/imported/Blood_2.png-0f7b691f8a573a456f5672ebd526dcc4.s3tc.ctex", "res://.godot/imported/Blood_2.png-0f7b691f8a573a456f5672ebd526dcc4.etc2.ctex"]
 
 [params]
 

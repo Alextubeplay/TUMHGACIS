@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnpk6c2egtbey"
 path.s3tc="res://.godot/imported/Meat_bake.png-cf3b96dd1c5cf8f9680a635bd9c04d66.s3tc.ctex"
+path.etc2="res://.godot/imported/Meat_bake.png-cf3b96dd1c5cf8f9680a635bd9c04d66.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/enemies/textures/Meat_bake.png"
-dest_files=["res://.godot/imported/Meat_bake.png-cf3b96dd1c5cf8f9680a635bd9c04d66.s3tc.ctex"]
+dest_files=["res://.godot/imported/Meat_bake.png-cf3b96dd1c5cf8f9680a635bd9c04d66.s3tc.ctex", "res://.godot/imported/Meat_bake.png-cf3b96dd1c5cf8f9680a635bd9c04d66.etc2.ctex"]
 
 [params]
 

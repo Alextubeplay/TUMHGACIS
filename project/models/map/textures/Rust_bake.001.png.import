@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://qocy0x5steki"
 path.s3tc="res://.godot/imported/Rust_bake.001.png-37c2da110042102592ca837691f9cada.s3tc.ctex"
+path.etc2="res://.godot/imported/Rust_bake.001.png-37c2da110042102592ca837691f9cada.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Rust_bake.001.png"
-dest_files=["res://.godot/imported/Rust_bake.001.png-37c2da110042102592ca837691f9cada.s3tc.ctex"]
+dest_files=["res://.godot/imported/Rust_bake.001.png-37c2da110042102592ca837691f9cada.s3tc.ctex", "res://.godot/imported/Rust_bake.001.png-37c2da110042102592ca837691f9cada.etc2.ctex"]
 
 [params]
 

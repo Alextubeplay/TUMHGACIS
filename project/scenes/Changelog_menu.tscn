@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cukxxkdhlfyxp"]
 
 [ext_resource type="Script" uid="uid://cta353qjtmbb2" path="res://scripts/Changelog_menu.gd" id="1"]
-[ext_resource type="Resource" path="res://localization/Release_notes.tres" id="2_releases"]
+[ext_resource type="Resource" uid="uid://b5xq8p8p4ppqm" path="res://localization/Release_notes.tres" id="2_releases"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 20.0

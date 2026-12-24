@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bm3u86wy7u1qh"
 path.s3tc="res://.godot/imported/Без имени.png-1b80f2709e35ef61cb55d6c4309d2035.s3tc.ctex"
+path.etc2="res://.godot/imported/Без имени.png-1b80f2709e35ef61cb55d6c4309d2035.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://models/map/textures/Без имени.png"
-dest_files=["res://.godot/imported/Без имени.png-1b80f2709e35ef61cb55d6c4309d2035.s3tc.ctex"]
+dest_files=["res://.godot/imported/Без имени.png-1b80f2709e35ef61cb55d6c4309d2035.s3tc.ctex", "res://.godot/imported/Без имени.png-1b80f2709e35ef61cb55d6c4309d2035.etc2.ctex"]
 
 [params]
 
