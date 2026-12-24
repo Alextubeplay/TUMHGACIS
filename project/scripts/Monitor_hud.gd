@@ -20,7 +20,7 @@ func _ready():
 
 func _on_hover_exit_zone_mouse_entered():
 	# Если монитор открыт и игрок в нем находится — инициируем выход
-	if visible and player and player.get("is_monitoring") == true:
+	if not ShiftSettings.mobile_controls and visible and player and player.is_monitoring:
 		player.exit_monitor()
 
 

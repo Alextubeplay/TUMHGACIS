@@ -8,7 +8,6 @@ const MAX_LOG_PARAGRAPHS := 500
 
 @onready var command_line: LineEdit = $Overlay/Window/Content/Command
 @onready var transcript: RichTextLabel = $Overlay/Window/Content/History
-@onready var hint: Label = $Overlay/Window/Content/Hint
 @onready var file_browser: FileDialog = $FileBrowser
 
 var _commands := Commands.new()
@@ -74,7 +73,6 @@ func open_console() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
 	command_line.grab_focus()
-	_update_hint()
 
 
 func close_console() -> void:
@@ -82,6 +80,7 @@ func close_console() -> void:
 		return
 	file_browser.hide()
 	_commands.close_database_editor()
+	command_line.placeholder_text = "DEV_CONSOLE_COMMAND"
 	_completion_armed = false
 	hide()
 	var pause_menu = _get_pause_menu()
@@ -107,8 +106,8 @@ func _submit(line: String) -> void:
 	_append("> " + command, TEXT_COLOR)
 	_append(_commands.execute(command, get_tree(), file_browser), TEXT_COLOR)
 	command_line.clear()
+	command_line.placeholder_text = "SQL" if _commands.database_editor != null else "DEV_CONSOLE_COMMAND"
 	_completion_armed = false
-	_update_hint()
 	transcript.scroll_to_line(transcript.get_line_count() - 1)
 
 
@@ -132,13 +131,11 @@ func _recall_command(direction: int) -> void:
 	command_line.text = _history_draft if _history_index == _history.size() else _history[_history_index]
 	command_line.caret_column = command_line.text.length()
 	_completion_armed = false
-	_update_hint()
 
 
 func _on_text_changed(_text: String) -> void:
 	_completion_armed = false
 	_history_index = _history.size()
-	_update_hint()
 
 
 func _completion_context() -> Dictionary:
@@ -182,14 +179,3 @@ func _complete_argument() -> void:
 			command_line.text = command_line.text.left(context.start) + completion + suffix
 			command_line.caret_column = context.start + completion.length()
 	_completion_armed = true
-	_update_hint()
-
-
-func _update_hint() -> void:
-	var choices: PackedStringArray = _completion_context().choices
-	if _commands.database_editor != null:
-		hint.text = "SQL  ·  db edit 0"
-	elif not command_line.text.is_empty() and not choices.is_empty():
-		hint.text = "Tab  " + ", ".join(choices)
-	else:
-		hint.text = tr("DEV_CONSOLE_HINT")

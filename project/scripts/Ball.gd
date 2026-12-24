@@ -40,8 +40,25 @@ func _notification(what: int) -> void:
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			if get_global_mouse_position().distance_to(global_position) < (player_radius + 10):
+			if ShiftSettings.mobile_controls:
+				_tap_cell(event.position)
+			elif get_global_mouse_position().distance_to(global_position) < (player_radius + 10):
 				is_grabbed = !is_grabbed
+
+
+func _tap_cell(point: Vector2) -> void:
+	if task_done or not maze.get_global_rect().has_point(point):
+		return
+	# Use the same wall order as Maze.generate_maze(). Never skip a cell.
+	var current: Vector2 = ((global_position - maze.global_position) / maze.cell_size).floor()
+	var target: Vector2 = ((point - maze.global_position) / maze.cell_size).floor()
+	var side := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT].find(target - current)
+	if side < 0:
+		return
+	if maze.grid[int(current.y)][int(current.x)].walls[side]:
+		respawn()
+	else:
+		global_position = maze.global_position + (target + Vector2(0.5, 0.5)) * maze.cell_size
 
 func _process(_delta: float) -> void:
 	if is_grabbed and not task_done:

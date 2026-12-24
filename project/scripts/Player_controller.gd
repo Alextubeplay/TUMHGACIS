@@ -1,11 +1,19 @@
 extends Node3D
 
+signal control_state_changed
+
 @export var MOUSE_SENSITIVITY: float = 0.002
 @export var CAMERA_OFFSET: Vector3 = Vector3(0, 1.5, 0) 
 const NOCLIP_SPEED := 12.0
 
-var alive = true
-var is_monitoring = false
+var alive := true:
+	set(value):
+		alive = value
+		control_state_changed.emit()
+var is_monitoring := false:
+	set(value):
+		is_monitoring = value
+		control_state_changed.emit()
 var camera_x_rotation: float = 0.0
 var godmode := false
 var noclip := false
@@ -29,7 +37,8 @@ const OUTLINE_MATERIAL = preload("res://models/materials/outline_material.tres")
 
 func _ready():
 	_spawn_transform = global_transform
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	shift_settings.touch_controls_changed.connect(restore_mouse_mode)
+	restore_mouse_mode()
 	shift_settings.prepare_shift()
 	if oxygen_manager:
 		oxygen_manager.oxygen_depleted.connect(func(): _die("ASPHYXATION"))
@@ -37,6 +46,10 @@ func _ready():
 
 func _exit_tree() -> void:
 	AudioManager.stop_shift_audio()
+
+func restore_mouse_mode() -> void:
+	var use_cursor = shift_settings.mobile_controls or not alive or is_monitoring or get_tree().paused
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if use_cursor else Input.MOUSE_MODE_CAPTURED
 
 func _process(delta):
 	if not alive: return
@@ -54,9 +67,6 @@ func _process(delta):
 	else:
 		_clear_current_highlight()
 	
-	if Input.is_action_just_pressed("Interact") and not is_monitoring:
-		_check_interaction()
-		
 	if not shift_settings.shift_endless and shift_settings.completed_tasks >= shift_settings.amount_of_tasks and shift_settings.shift_timer <= 0:
 		if not (shift_settings.rage_triggered_by_valve and shift_settings.is_rage_mode_active):
 			_win()
@@ -78,6 +88,7 @@ func set_fullbright(enabled: bool) -> void:
 	elif not enabled and _normal_environment != null:
 		world_environment.environment = _normal_environment
 		_normal_environment = null
+	shift_settings.apply_brightness()
 
 
 func set_noclip(enabled: bool) -> void:
@@ -102,28 +113,28 @@ func _move_noclip(delta: float) -> void:
 func _input(event):
 	if not alive: return
 	
-	if event.is_action_pressed("Escape"):
-		if is_monitoring:
-			exit_monitor()
-			get_viewport().set_input_as_handled() 
-			return
-		else:
-			pass
-
 	if is_monitoring:
+		if event.is_action_pressed("Escape"):
+			exit_monitor()
+			get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventMouseMotion:
-		var sens = MOUSE_SENSITIVITY
-		if shift_settings and "mouse_sensitivity" in shift_settings:
-			sens = shift_settings.mouse_sensitivity * 0.00004
-		
-		rotate_y(-event.screen_relative.x * sens)
-		
-		camera_x_rotation -= event.screen_relative.y * sens
-		camera_x_rotation = clamp(camera_x_rotation, deg_to_rad(-70), deg_to_rad(70))
+	# Touch emulates a left click for the menus. Only the action button should
+	# interact with the world while the on-screen controls are active.
+	if shift_settings.mobile_controls and event is InputEventMouse:
+		return
+	if event.is_action_pressed("Interact"):
+		_check_interaction()
+	elif event is InputEventMouseMotion:
+		look_around(event.screen_relative * MOUSE_SENSITIVITY * (shift_settings.mouse_sensitivity / 50.0))
+
+func look_around(motion: Vector2) -> void:
+	rotate_y(-motion.x)
+	camera_x_rotation = clampf(camera_x_rotation - motion.y, deg_to_rad(-70), deg_to_rad(70))
 
 func _check_interaction():
+	if not alive or is_monitoring or get_tree().paused:
+		return
 	if camera_raycast.is_colliding():
 		var collider = camera_raycast.get_collider()
 		var target = collider if not collider is StaticBody3D else collider.get_parent()
@@ -181,8 +192,9 @@ func _enter_monitor():
 	
 	AudioManager.play_monitor_toggle()
 
-	var screen_size = get_viewport().get_visible_rect().size
-	get_viewport().warp_mouse(screen_size / 2)
+	if not shift_settings.mobile_controls:
+		var screen_size = get_viewport().get_visible_rect().size
+		get_viewport().warp_mouse(screen_size / 2)
 	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
@@ -197,7 +209,6 @@ func exit_monitor():
 		return
 	AudioManager.play_monitor_toggle()
 	monitor.set_active(false)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
 	camera_x_rotation = 0.0
 	
@@ -210,6 +221,7 @@ func exit_monitor():
 	_monitor_tween.tween_property(camera_3d, "global_rotation", target_rotation, 0.2).set_trans(Tween.TRANS_SINE)
 	_monitor_tween.finished.connect(func():
 		is_monitoring = false
+		restore_mouse_mode()
 		_monitor_tween = null
 	)
 
@@ -305,7 +317,7 @@ func _recover_from_attack(reason: String, killer: Node, blood_alpha: float) -> v
 	elif reason == "ASPHYXATION":
 		oxygen_manager.refill_oxygen()
 	alive = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	restore_mouse_mode()
 
 func _win():
 	alive = false

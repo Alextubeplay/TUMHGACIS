@@ -44,7 +44,7 @@ func pause_game() -> void:
 func resume_game() -> void:
 	get_tree().paused = debug_paused
 	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.restore_mouse_mode()
 
 func _on_settings_pressed() -> void:
 	pause_menu_container.hide()

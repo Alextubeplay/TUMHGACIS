@@ -80,15 +80,6 @@ theme_override_font_sizes/normal_font_size = 23
 selection_enabled = true
 scroll_following = true
 
-[node name="Hint" type="Label" parent="Overlay/Window/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.322, 0.486, 0.796, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 21
-text = "DEV_CONSOLE_HINT"
-clip_text = true
-text_overrun_behavior = 3
-
 [node name="Command" type="LineEdit" parent="Overlay/Window/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.569, 0.729, 1, 1)

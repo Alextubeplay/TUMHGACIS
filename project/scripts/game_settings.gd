@@ -16,6 +16,9 @@ extends VBoxContainer
 @onready var back_button = get_node_or_null("Back")
 
 @onready var tabs: TabContainer = $PanelContainer/VBoxContainer/TabContainer
+@onready var brightness_slider: HSlider = tabs.get_node("Graphics/ScrollContainer/VBoxContainer/Brightness/HSlider")
+@onready var mobile_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mobile_controls/CheckButton")
+@onready var mirror_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mirror_controls/CheckButton")
 @onready var statistics_tab: MarginContainer = tabs.get_node("Statistics")
 @onready var statistics: VBoxContainer = statistics_tab.get_node("ScrollContainer/VBoxContainer")
 
@@ -33,6 +36,9 @@ func _ready() -> void:
 	_refresh_visible_statistics()
 
 func setup_signals() -> void:
+	brightness_slider.value_changed.connect(func(value): ShiftSettings.brightness = int(value))
+	mobile_button.toggled.connect(_on_mobile_controls_toggled)
+	mirror_button.toggled.connect(func(enabled): ShiftSettings.mirror_controls = enabled)
 	if screen_mode_button:
 		screen_mode_button.item_selected.connect(_on_screen_mode_selected)
 	if resolution_button:
@@ -80,6 +86,11 @@ func update_ui() -> void:
 	for resolution in ShiftSettings.resolutions:
 		resolution_button.add_item("%d × %d" % [resolution.x, resolution.y])
 	resolution_button.select(ShiftSettings.resolution_index)
+
+	brightness_slider.set_value_no_signal(ShiftSettings.brightness)
+	mobile_button.set_pressed_no_signal(ShiftSettings.mobile_controls)
+	mirror_button.set_pressed_no_signal(ShiftSettings.mirror_controls)
+	mirror_button.disabled = not ShiftSettings.mobile_controls
 
 	if vsync_button and "vsync_enabled" in ShiftSettings:
 		vsync_button.set_block_signals(true)
@@ -153,6 +164,10 @@ func _on_sounds_slider_changed(value: float) -> void:
 func _on_mouse_sens_changed(value: float) -> void:
 	if "mouse_sensitivity" in ShiftSettings:
 		ShiftSettings.mouse_sensitivity = value
+
+func _on_mobile_controls_toggled(enabled: bool) -> void:
+	ShiftSettings.mobile_controls = enabled
+	mirror_button.disabled = not enabled
 
 func _on_hear_loss_toggled(toggled_on: bool) -> void:
 	if "hear_loss_mode" in ShiftSettings:

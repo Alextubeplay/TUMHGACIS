@@ -1,6 +1,9 @@
 extends Node
 
+signal touch_controls_changed
+
 const DEFAULT_WINDOW_MODE = DisplayServer.WINDOW_MODE_WINDOWED
+const DEFAULT_BRIGHTNESS := 50
 const DEFAULT_RESOLUTION_ID = 1
 const DEFAULT_VSYNC_ENABLED = true
 const DEFAULT_MASTER_VOLUME = 50.0
@@ -226,6 +229,25 @@ var resolution_index: int:
 		_apply_resolution()
 		_save_config()
 
+var brightness := DEFAULT_BRIGHTNESS:
+	set(value):
+		brightness = clampi(value, 0, 100)
+		apply_brightness()
+		_save_config()
+
+var is_mobile_device := OS.get_name() in ["Android", "iOS"]
+var mobile_controls := is_mobile_device:
+	set(value):
+		mobile_controls = value
+		touch_controls_changed.emit()
+		_save_config()
+
+var mirror_controls := false:
+	set(value):
+		mirror_controls = value
+		touch_controls_changed.emit()
+		_save_config()
+
 var mouse_sensitivity: float:
 	set(value):
 		mouse_sensitivity = value
@@ -272,7 +294,14 @@ var sounds_volume: float:
 var _is_loading_config = false
 
 func _ready():
+	get_tree().scene_changed.connect(apply_brightness)
 	load_saved_settings.call_deferred()
+
+func apply_brightness() -> void:
+	var environment := get_viewport().find_world_3d().environment
+	if environment:
+		# Two exposure stops either way. Leave the UI and the midpoint unchanged.
+		environment.tonemap_exposure = pow(2.0, (brightness - DEFAULT_BRIGHTNESS) / 25.0)
 
 func load_saved_settings() -> void:
 	_is_loading_config = true
@@ -281,6 +310,10 @@ func load_saved_settings() -> void:
 	if Database.db != null:
 		_load_catalogs()
 		s = Database.get_settings()
+
+	brightness = int(s.get("brightness", DEFAULT_BRIGHTNESS))
+	mobile_controls = bool(s.get("mobile_controls", is_mobile_device))
+	mirror_controls = bool(s.get("mirror_controls", false))
 
 	if s.is_empty():
 		window_mode = DEFAULT_WINDOW_MODE
@@ -345,6 +378,7 @@ func _apply_volume(bus_name: String, value: float) -> void:
 		AudioServer.set_bus_mute(bus_index, value <= 0.0)
 
 func reset_graphics() -> void:
+	brightness = DEFAULT_BRIGHTNESS
 	window_mode = DEFAULT_WINDOW_MODE
 	resolution_index = _default_resolution_index()
 	vsync_enabled = DEFAULT_VSYNC_ENABLED
@@ -355,6 +389,8 @@ func reset_audio() -> void:
 	sounds_volume = DEFAULT_SOUNDS_VOLUME
 
 func reset_gameplay() -> void:
+	mobile_controls = is_mobile_device
+	mirror_controls = false
 	mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
 	hear_loss_mode = DEFAULT_HEAR_LOSS_MODE
 	endless_mode = DEFAULT_ENDLESS_MODE
@@ -369,6 +405,9 @@ func _save_config() -> void:
 		"difficulty_id": difficulty,
 		"window_mode_id": window_mode_ids[window_modes.find(window_mode)],
 		"resolution_id": resolution_ids[resolution_index],
+		"brightness": brightness,
+		"mobile_controls": int(mobile_controls),
+		"mirror_controls": int(mirror_controls),
 		"vsync": 1 if vsync_enabled else 0,
 		"master_volume": master_volume,
 		"music_volume": music_volume,
