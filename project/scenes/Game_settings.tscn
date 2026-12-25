@@ -3,6 +3,17 @@
 [ext_resource type="Script" uid="uid://butkyal48hj3" path="res://scripts/game_settings.gd" id="1_5n83c"]
 [ext_resource type="Texture2D" uid="uid://dfli4ryxbl8wf" path="res://textures/menus/monitor/Reload.png" id="2_t4c2w"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phone"]
+content_margin_right = 6.0
+
+[sub_resource type="Theme" id="Theme_phone"]
+CheckButton/colors/font_color = Color(1, 1, 1, 1)
+CheckButton/styles/disabled = SubResource("StyleBoxEmpty_phone")
+CheckButton/styles/hover = SubResource("StyleBoxEmpty_phone")
+CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_phone")
+CheckButton/styles/normal = SubResource("StyleBoxEmpty_phone")
+CheckButton/styles/pressed = SubResource("StyleBoxEmpty_phone")
+
 [node name="Game_settings" type="VBoxContainer" unique_id=856958942]
 anchors_preset = 15
 anchor_right = 1.0
@@ -231,7 +242,7 @@ theme_override_font_sizes/font_size = 24
 text = "MOUSE_SENSITIVITY"
 
 [node name="HSlider" type="HSlider" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mouse_sensetivity" unique_id=1231946938]
-custom_minimum_size = Vector2(180, 42)
+custom_minimum_size = Vector2(180, 34)
 custom_maximum_size = Vector2(200, -1)
 layout_mode = 2
 size_flags_vertical = 1
@@ -240,20 +251,41 @@ tick_count = 6
 
 [node name="Mobile_controls" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer"]
 layout_mode = 2
+theme = SubResource("Theme_phone")
 theme_override_constants/separation = 36
 
 [node name="CheckButton" type="CheckButton" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mobile_controls"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "MOBILE_CONTROLS"
 
 [node name="Mirror" type="CheckButton" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Mobile_controls"]
+visible = false
 layout_mode = 2
-custom_minimum_size = Vector2(232, 56)
+custom_minimum_size = Vector2(232, 0)
 theme_override_font_sizes/font_size = 24
 text = "MIRROR_CONTROLS"
+
+[node name="Joystick_deadzone" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Joystick_deadzone"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "JOYSTICK_DEADZONE"
+
+[node name="Value" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Joystick_deadzone"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="HSlider" type="HSlider" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer/Joystick_deadzone"]
+custom_minimum_size = Vector2(180, 34)
+layout_mode = 2
+tick_count = 7
 
 [node name="Hear_loss_mode" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/Game/ScrollContainer/VBoxContainer" unique_id=88895762]
 layout_mode = 2

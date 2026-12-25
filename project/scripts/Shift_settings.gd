@@ -10,6 +10,8 @@ const DEFAULT_MASTER_VOLUME = 50.0
 const DEFAULT_MUSIC_VOLUME = 30.0
 const DEFAULT_SOUNDS_VOLUME = 30.0
 const DEFAULT_MOUSE_SENSITIVITY = 50.0
+const DEFAULT_JOYSTICK_DEADZONE := 25
+const MAX_JOYSTICK_DEADZONE := 60
 const DEFAULT_HEAR_LOSS_MODE = false
 const DEFAULT_ENDLESS_MODE = false
 const DEFAULT_LANGUAGE_INDEX = 0
@@ -248,6 +250,11 @@ var mirror_controls := false:
 		touch_controls_changed.emit()
 		_save_config()
 
+var joystick_deadzone := DEFAULT_JOYSTICK_DEADZONE:
+	set(value):
+		joystick_deadzone = clampi(value, 0, MAX_JOYSTICK_DEADZONE)
+		_save_config()
+
 var mouse_sensitivity: float:
 	set(value):
 		mouse_sensitivity = value
@@ -314,6 +321,7 @@ func load_saved_settings() -> void:
 	brightness = int(s.get("brightness", DEFAULT_BRIGHTNESS))
 	mobile_controls = bool(s.get("mobile_controls", is_mobile_device))
 	mirror_controls = bool(s.get("mirror_controls", false))
+	joystick_deadzone = int(s.get("joystick_deadzone", DEFAULT_JOYSTICK_DEADZONE))
 
 	if s.is_empty():
 		window_mode = DEFAULT_WINDOW_MODE
@@ -391,6 +399,7 @@ func reset_audio() -> void:
 func reset_gameplay() -> void:
 	mobile_controls = is_mobile_device
 	mirror_controls = false
+	joystick_deadzone = DEFAULT_JOYSTICK_DEADZONE
 	mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
 	hear_loss_mode = DEFAULT_HEAR_LOSS_MODE
 	endless_mode = DEFAULT_ENDLESS_MODE
@@ -408,6 +417,7 @@ func _save_config() -> void:
 		"brightness": brightness,
 		"mobile_controls": int(mobile_controls),
 		"mirror_controls": int(mirror_controls),
+		"joystick_deadzone": joystick_deadzone,
 		"vsync": 1 if vsync_enabled else 0,
 		"master_volume": master_volume,
 		"music_volume": music_volume,
