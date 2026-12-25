@@ -19,6 +19,9 @@ extends VBoxContainer
 @onready var brightness_slider: HSlider = tabs.get_node("Graphics/ScrollContainer/VBoxContainer/Brightness/HSlider")
 @onready var mobile_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mobile_controls/CheckButton")
 @onready var mirror_button: CheckButton = tabs.get_node("Game/ScrollContainer/VBoxContainer/Mobile_controls/Mirror")
+@onready var deadzone_row: HBoxContainer = tabs.get_node("Game/ScrollContainer/VBoxContainer/Joystick_deadzone")
+@onready var deadzone_slider: HSlider = deadzone_row.get_node("HSlider")
+@onready var deadzone_value: Label = deadzone_row.get_node("Value")
 @onready var statistics_tab: MarginContainer = tabs.get_node("Statistics")
 @onready var statistics: VBoxContainer = statistics_tab.get_node("ScrollContainer/VBoxContainer")
 
@@ -39,6 +42,8 @@ func setup_signals() -> void:
 	brightness_slider.value_changed.connect(func(value): ShiftSettings.brightness = int(value))
 	mobile_button.toggled.connect(_on_mobile_controls_toggled)
 	mirror_button.toggled.connect(func(enabled): ShiftSettings.mirror_controls = enabled)
+	deadzone_slider.max_value = ShiftSettings.MAX_JOYSTICK_DEADZONE
+	deadzone_slider.value_changed.connect(_on_deadzone_changed)
 	if screen_mode_button:
 		screen_mode_button.item_selected.connect(_on_screen_mode_selected)
 	if resolution_button:
@@ -90,7 +95,7 @@ func update_ui() -> void:
 	brightness_slider.set_value_no_signal(ShiftSettings.brightness)
 	mobile_button.set_pressed_no_signal(ShiftSettings.mobile_controls)
 	mirror_button.set_pressed_no_signal(ShiftSettings.mirror_controls)
-	mirror_button.disabled = not ShiftSettings.mobile_controls
+	_refresh_phone_options()
 
 	if vsync_button and "vsync_enabled" in ShiftSettings:
 		vsync_button.set_block_signals(true)
@@ -167,7 +172,17 @@ func _on_mouse_sens_changed(value: float) -> void:
 
 func _on_mobile_controls_toggled(enabled: bool) -> void:
 	ShiftSettings.mobile_controls = enabled
-	mirror_button.disabled = not enabled
+	_refresh_phone_options()
+
+func _on_deadzone_changed(value: float) -> void:
+	ShiftSettings.joystick_deadzone = int(value)
+	_refresh_phone_options()
+
+func _refresh_phone_options() -> void:
+	mirror_button.visible = ShiftSettings.mobile_controls
+	deadzone_row.visible = ShiftSettings.mobile_controls
+	deadzone_slider.set_value_no_signal(ShiftSettings.joystick_deadzone)
+	deadzone_value.text = "%d%%" % ShiftSettings.joystick_deadzone
 
 func _on_hear_loss_toggled(toggled_on: bool) -> void:
 	if "hear_loss_mode" in ShiftSettings:

@@ -4,7 +4,8 @@ signal statistics_changed
 
 # Keep the existing filename so upgrades retain settings and shift history.
 const USER_PATH := "user://game-v6.db"
-const SCHEMA_VERSION := 7
+const SCHEMA_VERSION := 8
+const DEADZONE_COLUMN := "joystick_deadzone INTEGER NOT NULL DEFAULT 25 CHECK (joystick_deadzone BETWEEN 0 AND 60)"
 const RELEASE_NOTES := preload("res://localization/Release_notes.tres")
 const STAT_FIELDS := [
 	"games_played", "wins", "losses", "total_time_in_game", "total_tasks_completed",
@@ -12,7 +13,7 @@ const STAT_FIELDS := [
 const SETTINGS_COLUMNS := (
 	"version_id, language_id, window_mode_id, resolution_id, difficulty_id, vsync, "
 	+ "master_volume, music_volume, sounds_volume, mouse_sensitivity, hear_loss_mode, endless_mode"
-	+ ", brightness, mobile_controls, mirror_controls"
+	+ ", brightness, mobile_controls, mirror_controls, joystick_deadzone"
 )
 const RESOLUTION_CATALOG := """
 	INSERT INTO resolutions (width, height) VALUES
@@ -40,7 +41,7 @@ func _ready() -> void:
 		return
 
 	var version := int(_first("PRAGMA user_version").get("user_version", -1))
-	if version == SCHEMA_VERSION or (version == 0 and _create_schema()) or (version == 6 and _upgrade_v6()):
+	if version == SCHEMA_VERSION or (version == 0 and _create_schema()) or (version in [6, 7] and _upgrade_schema(version)):
 		_execute(RESOLUTION_CATALOG)
 		_sync_release_versions()
 		return
@@ -55,18 +56,24 @@ func _exit_tree() -> void:
 		db.close_db()
 
 
-func _upgrade_v6() -> bool:
-	# Older builds only accept schema 6. Keep a copy they can still open.
-	if backup_database(6).is_empty():
-		push_error("Не удалось сохранить резервную копию БД версии 6")
+func _upgrade_schema(version: int) -> bool:
+	# Back up the original file once, even when applying both upgrades.
+	if backup_database(version).is_empty():
+		push_error("Не удалось сохранить резервную копию БД версии %d" % version)
 		return false
 	if not _execute("BEGIN IMMEDIATE"):
 		return false
-	if _execute("ALTER TABLE settings ADD COLUMN brightness INTEGER NOT NULL DEFAULT 50") \
-			and _execute("ALTER TABLE settings ADD COLUMN mobile_controls BOOLEAN NOT NULL DEFAULT 0") \
-			and _execute("ALTER TABLE settings ADD COLUMN mirror_controls BOOLEAN NOT NULL DEFAULT 0") \
-			and _execute("UPDATE settings SET mobile_controls = ? WHERE id = 1", [int(ShiftSettings.is_mobile_device)]) \
-			and _execute("PRAGMA user_version = 7") and _execute("COMMIT"):
+	if version == 6:
+		if not _execute("ALTER TABLE settings ADD COLUMN brightness INTEGER NOT NULL DEFAULT 50") \
+				or not _execute("ALTER TABLE settings ADD COLUMN mobile_controls BOOLEAN NOT NULL DEFAULT 0") \
+				or not _execute("ALTER TABLE settings ADD COLUMN mirror_controls BOOLEAN NOT NULL DEFAULT 0") \
+				or not _execute("UPDATE settings SET mobile_controls = ? WHERE id = 1", [int(ShiftSettings.is_mobile_device)]):
+			_execute("ROLLBACK")
+			return false
+	# Version 7 used a fixed 12% dead zone. Preserve it in previous shift snapshots.
+	if _execute("ALTER TABLE settings ADD COLUMN " + DEADZONE_COLUMN) \
+			and (version != 7 or _execute("UPDATE settings SET joystick_deadzone = 12 WHERE id <> 1")) \
+			and _execute("PRAGMA user_version = %d" % SCHEMA_VERSION) and _execute("COMMIT"):
 		return true
 	_execute("ROLLBACK")
 	return false
@@ -82,9 +89,9 @@ func _create_schema() -> bool:
 	var game_version := _current_game_version()
 	var comment: String = RELEASE_NOTES.entries.get(game_version, "Shift statistics")
 	var insert_settings := "INSERT INTO settings (id, " + SETTINGS_COLUMNS + ") " \
-			+ "VALUES (1, 1, 1, 1, 1, 1, 1, 50, 30, 30, 50, 0, 0, 50, ?, 0)"
+			+ "VALUES (1, 1, 1, 1, 1, 1, 1, 50, 30, 30, 50, 0, 0, 50, ?, 0, ?)"
 	if _execute("INSERT INTO versions VALUES (1, ?, ?, ?)", [game_version, SCHEMA_VERSION, comment]) \
-			and _execute(insert_settings, [int(ShiftSettings.is_mobile_device)]) \
+			and _execute(insert_settings, [int(ShiftSettings.is_mobile_device), ShiftSettings.DEFAULT_JOYSTICK_DEADZONE]) \
 			and _execute("PRAGMA user_version = %d" % SCHEMA_VERSION) and _execute("COMMIT"):
 		return true
 	_execute("ROLLBACK")
@@ -199,13 +206,13 @@ func save_settings(data: Dictionary) -> void:
 		UPDATE settings SET language_id = ?, window_mode_id = ?, resolution_id = ?,
 			difficulty_id = ?, vsync = ?, master_volume = ?, music_volume = ?,
 			sounds_volume = ?, mouse_sensitivity = ?, hear_loss_mode = ?, endless_mode = ?,
-			brightness = ?, mobile_controls = ?, mirror_controls = ?
+			brightness = ?, mobile_controls = ?, mirror_controls = ?, joystick_deadzone = ?
 		WHERE id = 1
 	""", [
 		data.language_id, data.window_mode_id, data.resolution_id, data.difficulty_id,
 		data.vsync, data.master_volume, data.music_volume, data.sounds_volume,
 		data.mouse_sensitivity, data.hear_loss_mode, data.endless_mode,
-		data.brightness, data.mobile_controls, data.mirror_controls,
+		data.brightness, data.mobile_controls, data.mirror_controls, data.joystick_deadzone,
 	])
 
 
@@ -415,7 +422,8 @@ CREATE TABLE settings (
 	sounds_volume REAL NOT NULL, mouse_sensitivity REAL NOT NULL,
 	hear_loss_mode BOOLEAN NOT NULL, endless_mode BOOLEAN NOT NULL,
 	brightness INTEGER NOT NULL DEFAULT 50, mobile_controls BOOLEAN NOT NULL DEFAULT 0,
-	mirror_controls BOOLEAN NOT NULL DEFAULT 0
+	mirror_controls BOOLEAN NOT NULL DEFAULT 0,
+	""" + DEADZONE_COLUMN + """
 );
 CREATE TABLE statistics (
 	id INTEGER PRIMARY KEY, games_played INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0,

@@ -32,6 +32,7 @@ VOLUME_SOUNDS,Sounds,Звуки
 MOUSE_SENSITIVITY,Camera sensitivity,Чувствительность камеры
 MOBILE_CONTROLS,Phone controls,Управление для телефона
 MIRROR_CONTROLS,Mirror,Отзеркалить
+JOYSTICK_DEADZONE,Joystick dead zone,Мёртвая зона джойстика
 HEAR_LOSS_MODE,Hear Loss Mode,Режим потери слуха
 ENDLESS_MODE,Endless Mode,Бесконечный режим
 LANGUAGE,Language,Язык
@@ -44,7 +45,7 @@ HTP_TEXT,"[p][font_size=48][center]HOW TO PLAY THE GAME[/center][/font_size][/p]
 [p][font_size=36]CONTROLS[/font_size][/p]
 [p][font_size=24]Use the mouse to look around. Aim the gray square at an object until it turns red, then left-click or press E to interact. Press Esc to pause or leave the monitor.
 
-On a phone, use the joystick to look around and tap the hand to interact. The top button pauses the game or leaves the monitor. Turn on Mirror in the Game settings to swap the two bottom controls. Camera sensitivity adjusts both the mouse and the joystick.[/font_size][/p]
+On a phone, use the joystick to look around and tap the hand to interact. The top button pauses the game or leaves the monitor. Turn on Mirror in the Game settings to swap the two bottom controls. Camera sensitivity adjusts both the mouse and the joystick. Increase the joystick dead zone to ignore small movements near the center.[/font_size][/p]
 
 [p][font_size=36]INTERACTABLE OBJECTS[/font_size][/p]
 [p][font_size=24]In game there are 4 interactable objects, most of them are used to deal with monsters. There are 1 valve, 2 ventilation doors and monitor. Monitor is used to see conditions to pass current level, to see information about monsters on this level and to complete tasks. To start new task you must click on arrow button. To leave monitor you must click on escape button on your keyboard or hover mouse cursor over the monitor's edge.[/font_size][/p]
@@ -83,7 +84,7 @@ Rage mode — Temporary condition during which monster move very fast and have r
 [p][font_size=36]УПРАВЛЕНИЕ[/font_size][/p]
 [p][font_size=24]Поворачивайте камеру мышью. Наведите серый квадрат на предмет. Когда предмет подсветится красным, нажмите левую кнопку мыши или E. Клавиша Esc ставит игру на паузу или закрывает монитор.
 
-На телефоне поворачивайте камеру джойстиком и нажимайте кнопку с рукой для взаимодействия. Верхняя кнопка ставит игру на паузу или закрывает монитор. Включите «Отзеркалить» на вкладке «Игра», чтобы поменять нижние кнопки местами. Ползунок «Чувствительность камеры» регулирует скорость поворота мышью и джойстиком.[/font_size][/p]
+На телефоне поворачивайте камеру джойстиком и нажимайте кнопку с рукой для взаимодействия. Верхняя кнопка ставит игру на паузу или закрывает монитор. Включите «Отзеркалить» на вкладке «Игра», чтобы поменять нижние кнопки местами. Ползунок «Чувствительность камеры» регулирует скорость поворота мышью и джойстиком. Увеличьте мёртвую зону джойстика, чтобы камера не реагировала на небольшие движения у центра.[/font_size][/p]
 
 [p][font_size=36]ИНТЕРАКТИВНЫЕ ОБЪЕКТЫ[/font_size][/p]
 [p][font_size=24]Всего в игре 4 интерактивных объекта, большинство из них используются для того чтобы справлятсья с монстрами. В игре есть 1 вентиль, 1 монитор и два вентиляционных люка. Монитор используется для того чтобы узнать условия прохождения уровня, информацию о монстрах на уровне и текущий статус выполнения задач. Чтобы начать выполнение нового задания, нужно нажать на кнопку в виде стрелки. Чтобы выйти из интерфейса монитора, нужно нажать на клавишу escape, либо переместить мышку к краю интерфейса монитора.[/font_size][/p]

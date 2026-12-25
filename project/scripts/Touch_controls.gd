@@ -5,7 +5,6 @@ const PAD_RADIUS := 84.0
 const ACTION_RADIUS := 56.0
 const MENU_RADIUS := 32.0
 const TURN_SPEED := 3.2
-const DEAD_ZONE := 0.12
 const NO_POINTER := -2
 const MOUSE := -1
 const INK := Color(0.035, 0.065, 0.12, 0.68)
@@ -67,9 +66,13 @@ func _refresh() -> void:
 
 
 func _process(delta: float) -> void:
-	if _stick.length() > DEAD_ZONE:
-		var strength := inverse_lerp(DEAD_ZONE, 1.0, _stick.length())
-		player.look_around(_stick.normalized() * strength * TURN_SPEED * delta)
+	var distance := _stick.length()
+	var deadzone := ShiftSettings.joystick_deadzone / 100.0
+	if distance <= deadzone:
+		return
+	# Ease into the turn outside the dead zone, preserving full speed at the rim.
+	var strength := inverse_lerp(deadzone, 1.0, distance)
+	player.look_around(_stick.normalized() * strength * strength * TURN_SPEED * delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -124,7 +127,7 @@ func _pointer(id: int, point: Vector2, pressed: bool, canceled: bool) -> bool:
 func _drag(id: int, point: Vector2) -> bool:
 	if id != _look_pointer:
 		return false
-	_stick = ((point - pad_center) / (PAD_RADIUS * 0.72)).limit_length()
+	_stick = ((point - pad_center) / PAD_RADIUS).limit_length()
 	return true
 
 
